@@ -4,8 +4,8 @@ public class Node {
     private String name;
     private int height;
     private int width;
-    private String leftChild;
-    private String rightChild;
+    private Node leftChild;
+    private Node rightChild;
 
     Node(String name,int height,int width){
         this.name=name;
@@ -19,29 +19,31 @@ public class Node {
         return name;
     }
 
-
     public int getHeight() {
         return height;
     }
-
 
     public int getWidth() {
         return width;
     }
 
-    public String getLeftChild() {
+    public Node getLeftChild() {
         return leftChild;
     }
 
-    public void setLeftChild(String leftChild) {
+    public void setLeftChild(Node leftChild) {
         this.leftChild = leftChild;
     }
 
-    public String getRightChild() {
+    public Node getRightChild() {
         return rightChild;
     }
 
-    public void setRightChild(String rightChild) {
+    public void setRightChild(Node rightChild) {
         this.rightChild = rightChild;
+    }
+
+    public String printNode(){
+        return this.getName()+"["+this.getHeight()+","+this.getWidth()+"]";
     }
 }
