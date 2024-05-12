@@ -8,7 +8,7 @@ public class DrawingPanel extends JPanel {
     Node root;
     String printType;
     static int r = 50;
-    static int mul = 10;
+    static int mul = 7;
     DrawingPanel (){
         this.setPreferredSize(new Dimension(930,720));
     }
@@ -42,9 +42,9 @@ public class DrawingPanel extends JPanel {
         }
         else if(this.root != null && this.printType.equals("paper")) {
             calculate_width_height(this.root);
-            int x = getHeight()/2;
-            int y = getHeight()/2;
-            paintPaperUtil(this.root, 20, 20, g2d);
+            int x = this.getWidth()/2 - this.root.getWidth()*mul/2;
+            int y = this.getHeight()/2 - this.root.getHeight()*mul/2;
+            paintPaperUtil(this.root, x, y, g2d);
         }
     }
     public void paintTreeUtil(Node node, int x0, int x, int y, int w, int xParent, int yParent, Graphics2D g2d) {
@@ -84,19 +84,24 @@ public class DrawingPanel extends JPanel {
     }
     public void paintPaperUtil(Node node, int x, int y, Graphics2D g2d){
         if(!node.getName().equals("-") && !node.getName().equals("|")){
+            g2d.setColor(new Color(0x98FB98));
+            g2d.fillRect(x, y, node.getWidth()*mul,node.getHeight()*mul);
             g2d.setColor(Color.BLACK);
-            g2d.drawRect(x, y, node.getHeight()*mul, node.getWidth()*mul);
-            g2d.setFont(new Font("Consolas", Font.BOLD, 50));
+            g2d.drawRect(x, y, node.getWidth()*mul,node.getHeight()*mul);
+            g2d.setFont(new Font("Consolas", Font.BOLD, 40));
             String name = node.getName();
-            g2d.drawString(name, x, y);
+            Rectangle2D bounds = g2d.getFontMetrics().getStringBounds(name, g2d);
+            int fy = y + node.getHeight()*mul/2  + (int) g2d.getFontMetrics().charWidth('a')/2;
+            int fx = x + node.getWidth()*mul/2 -(int)bounds.getWidth()/2;
+            g2d.drawString(name, fx, fy);
             return;
         }
         if(node.getLeftChild() != null){
             paintPaperUtil(node.getLeftChild(), x, y, g2d);
             if(node.getName().equals("|") )
-                x = x + node.getLeftChild().getHeight()*mul;
+                x = x + node.getLeftChild().getWidth()*mul;
             else if (node.getName().equals("-"))
-                y = y + node.getLeftChild().getWidth()*mul;
+                y = y + node.getLeftChild().getHeight()*mul;
         }
         if(node.getRightChild() != null) {
             paintPaperUtil(node.getRightChild(), x, y, g2d);
@@ -108,12 +113,13 @@ public class DrawingPanel extends JPanel {
         calculate_width_height(node.getLeftChild());
         calculate_width_height(node.getRightChild());
         if(node.getName().equals("|")){
-            node.setWidth(node.getLeftChild().getWidth());
-            node.setHeight(node.getLeftChild().getHeight() + node.getRightChild().getHeight());
-        }
-        else if(node.getName().equals("-")) {
             node.setWidth(node.getLeftChild().getWidth() + node.getRightChild().getWidth());
             node.setHeight(node.getLeftChild().getHeight());
+        }
+        else if(node.getName().equals("-")) {
+            node.setWidth(node.getLeftChild().getWidth());
+            node.setHeight(node.getLeftChild().getHeight() + node.getRightChild().getHeight());
+
         }
 
     }
