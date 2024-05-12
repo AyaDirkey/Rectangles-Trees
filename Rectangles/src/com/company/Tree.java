@@ -1,9 +1,13 @@
 package com.company;
 
+import javafx.util.Pair;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.util.LinkedList;
+import java.util.Queue;
 import java.util.Stack;
 
 public class Tree {
@@ -22,7 +26,7 @@ public class Tree {
         return text.split(allSeparators);
     }
 
-    public Node build(String need,Node current){
+    public Node buildFromString(String need,Node current){
         if(need==null)return null;
         if(need.charAt(0)!='('){
             int x=0;
@@ -45,9 +49,9 @@ public class Tree {
             }
             if(need.charAt(x+1)=='|') current=new Node("|",0,0);
             else current=new Node("-",0,0);
-            current.setLeftChild(build(need.substring(0,x+1),current.getLeftChild()));
-            if(need.charAt(x+2)=='(')current.setRightChild(build(need.substring(x+3,need.length()-1),current.getRightChild()));
-            else current.setRightChild(build(need.substring(x+2,need.length()),current.getRightChild()));
+            current.setLeftChild(buildFromString(need.substring(0,x+1),current.getLeftChild()));
+            if(need.charAt(x+2)=='(')current.setRightChild(buildFromString(need.substring(x+3,need.length()-1),current.getRightChild()));
+            else current.setRightChild(buildFromString(need.substring(x+2,need.length()),current.getRightChild()));
             if(current.getName().equals("|")){
                 current.setWidth(current.getLeftChild().getWidth() + current.getRightChild().getWidth());
                 current.setHeight(current.getLeftChild().getHeight());
@@ -70,9 +74,9 @@ public class Tree {
         }
         if(need.charAt(x+1)=='|') current=new Node("|",0,0);
         else current=new Node("-",0,0);
-        current.setLeftChild(build(need.substring(1,x),current.getLeftChild()));
-        if(need.charAt(x+2)=='(')current.setRightChild(build(need.substring(x+3,need.length()-1),current.getRightChild()));
-        else current.setRightChild(build(need.substring(x+2,need.length()),current.getRightChild()));
+        current.setLeftChild(buildFromString(need.substring(1,x),current.getLeftChild()));
+        if(need.charAt(x+2)=='(')current.setRightChild(buildFromString(need.substring(x+3,need.length()-1),current.getRightChild()));
+        else current.setRightChild(buildFromString(need.substring(x+2,need.length()),current.getRightChild()));
         if(current.getName().equals("|")){
             current.setWidth(current.getLeftChild().getWidth() + current.getRightChild().getWidth());
             current.setHeight(current.getLeftChild().getHeight());
@@ -85,6 +89,93 @@ public class Tree {
         return current;
     }
 
+    public void buildFromPaper(String[] all,int in){
+        Queue<TupleNIV> queue=new LinkedList<>();
+        TupleNIV start=new TupleNIV(null,0,0,in,all[in].length()-1);
+        queue.add(start);
+        while(!queue.isEmpty()){
+            TupleNIV temp=queue.remove();
+            int good=-1;
+            for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
+                boolean flag=true;
+                for(int j=temp.getTly()+1;j<temp.getBry();j++){
+                    if(all[i].charAt(j)!='-'){
+                        flag=false;
+                        break;
+                    }
+                }
+                if(!flag)continue;
+                good=i;
+                break;
+            }
+            if(good!=-1){
+                Node node=new Node("-",temp.getBrx()-temp.getTlx(),(temp.getBry()-temp.getTly())/2);
+                if(temp.getParent()==null){
+                    this.root=node;
+                }
+                else{
+                    if(temp.getParent().getLeftChild()==null)temp.getParent().setLeftChild(node);
+                    else temp.getParent().setRightChild(node);
+                }
+                TupleNIV leftChild=new TupleNIV(node,temp.getTlx(),temp.getTly(),good,temp.getBry());
+                TupleNIV rightChild=new TupleNIV(node,good,temp.getTly(),temp.getBrx(),temp.getBry());
+                queue.add(leftChild);
+                queue.add(rightChild);
+                continue;
+            }
+            for(int j=temp.getTly()+1;j<temp.getBry();j++){
+                boolean flag=true;
+                for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
+                    if(all[i].charAt(j)!='|'){
+                        flag=false;
+                        break;
+                    }
+                }
+                if(!flag)continue;
+                good=j;
+                break;
+            }
+            if(good!=-1){
+                Node node=new Node("|",temp.getBrx()-temp.getTlx(),(good-temp.getTly())/2);
+                if(temp.getParent()==null){
+                    this.root=node;
+                }
+                else{
+                    if(temp.getParent().getLeftChild()==null)temp.getParent().setLeftChild(node);
+                    else temp.getParent().setRightChild(node);
+                }
+                TupleNIV leftChild=new TupleNIV(node,temp.getTlx(),temp.getTly(),temp.getBrx(),good);
+                TupleNIV rightChild=new TupleNIV(node,temp.getTlx(),good,temp.getBrx(),temp.getBry());
+                queue.add(leftChild);
+                queue.add(rightChild);
+                continue;
+            }
+            String name="";
+            for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
+                boolean done=false;
+                for(int j=temp.getTly()+1;j<temp.getBry();j++){
+                    if(all[i].charAt(j)==' ')continue;
+                    int k=j;
+                    while(all[i].charAt(k)!=' ' && all[i].charAt(k)!='-' && all[i].charAt(k)!='|'){
+                        name+=all[i].charAt(k);
+                        k++;
+                    }
+                    done=true;
+                    break;
+                }
+                if(done)break;
+            }
+            Node node=new Node(name,temp.getBrx()-temp.getTlx(),(temp.getBry()-temp.getTly())/2);
+            if(temp.getParent()==null){
+                this.root=node;
+            }
+            else{
+                if(temp.getParent().getLeftChild()!=null)temp.getParent().setLeftChild(node);
+                else temp.getParent().setRightChild(node);
+            }
+        }
+    }
+
     public void importStringFile(File file){
         try{
             BufferedReader br=new BufferedReader(new FileReader(file));
@@ -93,8 +184,9 @@ public class Tree {
             while((line=br.readLine())!=null){
                 need=line;
             }
+            br.close();
             need=need.replace(" ","");
-            this.root=this.build(need,this.getRoot());
+            this.root=this.buildFromString(need,this.getRoot());
         }catch (Exception e){
             e.printStackTrace();
         }
@@ -104,7 +196,7 @@ public class Tree {
         try{
             String pr=this.exportStringDFS(this.root);
             FileWriter fw=new FileWriter(file);
-            if(this.root.getRightChild()!=null||this.root.getLeftChild()!=null)pr=pr.substring(1,pr.length()-1);
+            if(this.root.getRightChild()!=null||(this.root.getLeftChild()!=null && this.root.getRightChild()!=null))pr=pr.substring(1,pr.length()-1);
             fw.write(pr);
             fw.flush();
             fw.close();
@@ -113,6 +205,7 @@ public class Tree {
         }
     }
     public String  exportStringDFS(Node current){
+        if(current==null)return "";
         if(current.getName().equals("|")||current.getName().equals("-")){
             String ret;
             ret="("+exportStringDFS(current.getLeftChild())+" "+current.getName()+" "+exportStringDFS(current.getRightChild())+")";
@@ -198,5 +291,22 @@ public class Tree {
             }
         }
         return ret;
+    }
+
+    public void importPaper(File file){
+        try{
+            BufferedReader br=new BufferedReader(new FileReader(file));
+            int in=-1;
+            String[] all=new String[1010];
+            String line;
+            while((line=br.readLine())!=null){
+                in++;
+                all[in]=line;
+            }
+            this.buildFromPaper(all,in);
+            br.close();
+        }catch (Exception e){
+            e.printStackTrace();
+        }
     }
 }
