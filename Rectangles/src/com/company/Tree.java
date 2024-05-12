@@ -51,6 +51,15 @@ public class Tree {
             current.setLeftChild(build(need.substring(0,x+1),current.getLeftChild()));
             if(need.charAt(x+2)=='(')current.setRightChild(build(need.substring(x+3,need.length()-1),current.getRightChild()));
             else current.setRightChild(build(need.substring(x+2,need.length()),current.getRightChild()));
+            if(current.getName().equals("|")){
+                current.setWidth(current.getLeftChild().getWidth() + current.getRightChild().getWidth());
+                current.setHeight(current.getLeftChild().getHeight());
+            }
+            else if(current.getName().equals("-")) {
+                current.setWidth(current.getLeftChild().getWidth());
+                current.setHeight(current.getLeftChild().getHeight() + current.getRightChild().getHeight());
+
+            }
             return current;
         }
         Stack<Character>st=new Stack<>();
@@ -67,6 +76,15 @@ public class Tree {
         current.setLeftChild(build(need.substring(1,x),current.getLeftChild()));
         if(need.charAt(x+2)=='(')current.setRightChild(build(need.substring(x+3,need.length()-1),current.getRightChild()));
         else current.setRightChild(build(need.substring(x+2,need.length()),current.getRightChild()));
+        if(current.getName().equals("|")){
+            current.setWidth(current.getLeftChild().getWidth() + current.getRightChild().getWidth());
+            current.setHeight(current.getLeftChild().getHeight());
+        }
+        else if(current.getName().equals("-")) {
+            current.setWidth(current.getLeftChild().getWidth());
+            current.setHeight(current.getLeftChild().getHeight() + current.getRightChild().getHeight());
+
+        }
         return current;
     }
 

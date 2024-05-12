@@ -41,7 +41,7 @@ public class DrawingPanel extends JPanel {
             paintTreeUtil(this.root, 0, x, y, w, -1, -1, g2d);
         }
         else if(this.root != null && this.printType.equals("paper")) {
-            calculate_width_height(this.root);
+            //calculate_width_height(this.root);
             int x = this.getWidth()/2 - this.root.getWidth()*mul/2;
             int y = this.getHeight()/2 - this.root.getHeight()*mul/2;
             paintPaperUtil(this.root, x, y, g2d);
@@ -107,20 +107,5 @@ public class DrawingPanel extends JPanel {
             paintPaperUtil(node.getRightChild(), x, y, g2d);
         }
     }
-    public void calculate_width_height(Node node) {
-        if(!node.getName().equals("|") && !node.getName().equals("-"))
-            return;
-        calculate_width_height(node.getLeftChild());
-        calculate_width_height(node.getRightChild());
-        if(node.getName().equals("|")){
-            node.setWidth(node.getLeftChild().getWidth() + node.getRightChild().getWidth());
-            node.setHeight(node.getLeftChild().getHeight());
-        }
-        else if(node.getName().equals("-")) {
-            node.setWidth(node.getLeftChild().getWidth());
-            node.setHeight(node.getLeftChild().getHeight() + node.getRightChild().getHeight());
 
-        }
-
-    }
 }
