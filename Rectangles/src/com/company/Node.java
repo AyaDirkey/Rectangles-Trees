@@ -27,6 +27,10 @@ public class Node {
         return width;
     }
 
+    public void setWidth(int width){this.width = width;}
+
+    public void setHeight(int height){this.height = height;}
+
     public Node getLeftChild() {
         return leftChild;
     }
