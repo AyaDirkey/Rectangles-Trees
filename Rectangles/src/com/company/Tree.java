@@ -1,6 +1,5 @@
 package com.company;
 
-import javafx.util.Pair;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -170,7 +169,7 @@ public class Tree {
                 this.root=node;
             }
             else{
-                if(temp.getParent().getLeftChild()!=null)temp.getParent().setLeftChild(node);
+                if(temp.getParent().getLeftChild()==null)temp.getParent().setLeftChild(node);
                 else temp.getParent().setRightChild(node);
             }
         }
