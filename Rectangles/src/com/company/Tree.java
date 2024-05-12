@@ -41,8 +41,8 @@ public class Tree {
                 int height;
                 int width;
                 name = data[0];
-                height = Integer.parseInt(data[1]);
-                width = Integer.parseInt(data[2]);
+                width = Integer.parseInt(data[1]);
+                height = Integer.parseInt(data[2]);
                 Node ret=new Node(name,height,width);
                 return ret;
             }
