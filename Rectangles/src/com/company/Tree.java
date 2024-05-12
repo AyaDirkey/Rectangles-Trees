@@ -136,6 +136,7 @@ public class Tree {
             stack.push(tuple);
             while(!stack.empty()){
                 TupleNIII temp=stack.pop();
+                //System.out.println(temp.getNode().getName()+" "+temp.getCnt()+" "+temp.getX()+" "+temp.getY());
                 if(!temp.getNode().getName().equals("|") && !temp.getNode().getName().equals("-")){
                     Node node=temp.getNode();
                     for(int i=1;i<=2*node.getWidth();i++){
@@ -164,19 +165,17 @@ public class Tree {
                 }
                 if(temp.getCnt()==2)continue;
                 else if(temp.getCnt()==1){
-                    temp.setCnt(2);
-                    stack.push(temp);
                     TupleNIII temp2=new TupleNIII(temp.getNode().getRightChild(),0,temp.getX(),temp.getY());
-                    if(temp.getNode().getName().equals("|"))temp2.setY(temp.getY()+2*temp.getNode().getWidth());
-                    else temp2.setX(temp.getX()+temp.getNode().getHeight());
+                    if(temp.getNode().getName().equals("|"))temp2.setY(temp.getY()+2*temp.getNode().getLeftChild().getWidth());
+                    else temp2.setX(temp.getX()+temp.getNode().getLeftChild().getHeight());
                     stack.push(temp2);
                 }
                 else {
                     temp.setCnt(1);
                     stack.push(temp);
                     TupleNIII temp2=new TupleNIII(temp.getNode().getLeftChild(),0,temp.getX(),temp.getY());
-                    if(temp.getNode().getName().equals("|"))temp2.setY(temp.getY()+2*temp.getNode().getWidth());
-                    else temp2.setX(temp.getX()+temp.getNode().getHeight());
+                    /*if(temp.getNode().getName().equals("|"))temp2.setY(temp.getY()+2*temp.getNode().getWidth());
+                    else temp2.setX(temp.getX()+temp.getNode().getHeight());*/
                     stack.push(temp2);
                 }
             }
@@ -186,9 +185,9 @@ public class Tree {
             for(int i=0;i<this.root.getHeight();i++){
                 for(int j=0;j<2*this.root.getWidth();j++){
                     fw.write(pr[i][j]);
-                    System.out.print(pr[i][j]);
+                    //System.out.print(pr[i][j]);
                 }
-                System.out.println();
+                //System.out.println();
                 fw.write(System.lineSeparator());
             }
             fw.write('|');
