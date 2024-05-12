@@ -10,11 +10,11 @@ public class Main {
         File filee = new File("tree export test.txt");
         File file2 = new File("ex test.txt");
         Tree tree=new Tree();
-        tree.importPaper(filee);
+        tree.importStringFile(filei);
         tree.exportPaper(file2);
-        tree.exportStringFile(filei);
+        //tree.exportStringFile(filei);
 
-//
+
         //new MainFrame();
     }
 }

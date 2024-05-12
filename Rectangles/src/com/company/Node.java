@@ -48,6 +48,6 @@ public class Node {
     }
 
     public String printNode(){
-        return this.getName()+"["+this.getHeight()+","+this.getWidth()+"]";
+        return this.getName()+"["+this.getWidth()+","+this.getHeight()+"]";
     }
 }
