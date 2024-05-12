@@ -139,13 +139,13 @@ public class Tree {
                 //System.out.println(temp.getNode().getName()+" "+temp.getCnt()+" "+temp.getX()+" "+temp.getY());
                 if(!temp.getNode().getName().equals("|") && !temp.getNode().getName().equals("-")){
                     Node node=temp.getNode();
-                    for(int i=1;i<=2*node.getWidth();i++){
-                        pr[temp.getX()][temp.getY()+i-1]='-';
-                        pr[temp.getX()+node.getHeight()-1][temp.getY()+i-1]='-';
+                    for(int i=0;i<2*node.getWidth();i++){
+                        pr[temp.getX()][temp.getY()+i]='-';
+                        pr[temp.getX()+node.getHeight()-1][temp.getY()+i]='-';
                     }
                     for(int i=1;i<node.getHeight()-1;i++){
                         pr[temp.getX()+i][temp.getY()]='|';
-                        pr[temp.getX()+i][temp.getY()+node.getWidth()]='|';
+                        pr[temp.getX()+i][temp.getY()+2*node.getWidth()-1]='|';
                     }
                     /*for(int i=0;i<=node.getHeight();i++){
                         for(int j=0;j<=2*node.getWidth();j++){
@@ -166,8 +166,8 @@ public class Tree {
                 if(temp.getCnt()==2)continue;
                 else if(temp.getCnt()==1){
                     TupleNIII temp2=new TupleNIII(temp.getNode().getRightChild(),0,temp.getX(),temp.getY());
-                    if(temp.getNode().getName().equals("|"))temp2.setY(temp.getY()+2*temp.getNode().getLeftChild().getWidth());
-                    else temp2.setX(temp.getX()+temp.getNode().getLeftChild().getHeight());
+                    if(temp.getNode().getName().equals("|"))temp2.setY(temp.getY()+2*temp.getNode().getLeftChild().getWidth()-1);
+                    else temp2.setX(temp.getX()+temp.getNode().getLeftChild().getHeight()-1);
                     stack.push(temp2);
                 }
                 else {
