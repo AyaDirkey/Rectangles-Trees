@@ -134,7 +134,7 @@ public class Tree {
                 break;
             }
             if(good!=-1){
-                Node node=new Node("|",temp.getBrx()-temp.getTlx(),(good-temp.getTly())/2);
+                Node node=new Node("|",temp.getBrx()-temp.getTlx(),(temp.getBry()-temp.getTly())/2);
                 if(temp.getParent()==null){
                     this.root=node;
                 }
