@@ -54,7 +54,6 @@ public class MainFrame extends JFrame implements ActionListener {
         public JButton createButton(String name, int x) {
             JButton button = new JButton(name);
             button.setBounds(x, 80, 100, 30);
-            button.setFont(new Font("Ariel", Font.PLAIN, 14));
             button.addActionListener(this);
             button.setFont(new Font("Ariel", Font.BOLD, 16));
             button.setForeground(Color.white);
@@ -62,7 +61,6 @@ public class MainFrame extends JFrame implements ActionListener {
             button.setFocusPainted(false);
             button.setFocusable(false);
             button.setContentAreaFilled(false);
-            button.addActionListener(this);
             button.addMouseListener(new java.awt.event.MouseAdapter() {
                 public void mouseEntered(java.awt.event.MouseEvent evt) {
                     button.setForeground(new Color(0xd3d3d3));
@@ -184,22 +182,20 @@ public class MainFrame extends JFrame implements ActionListener {
                 if(importDialog.getSelectedType().equals("Tree"))
                     try {
                         tree.importStringFile(file);
-                        drawingPanel.paintTree(tree.getRoot());
-                        exportButton.setEnabled(true);
-                        printButton.setEnabled(true);
+
                     }catch (Exception ex){
                         JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a tree file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
                 else if(importDialog.getSelectedType().equals("Paper"))
                     try {
                         tree.importPaper(file);
-                        drawingPanel.paintTree(tree.getRoot());
-                        exportButton.setEnabled(true);
-                        printButton.setEnabled(true);
                     }catch (Exception ex){
                         JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a paper file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
 
+                drawingPanel.paintTree(tree.getRoot());
+                exportButton.setEnabled(true);
+                printButton.setEnabled(true);
             }
         }
         if(e.getSource() == exportButton){
