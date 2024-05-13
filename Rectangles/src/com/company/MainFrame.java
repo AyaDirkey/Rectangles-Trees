@@ -23,29 +23,26 @@ public class MainFrame extends JFrame implements ActionListener {
             this.setTitle(name + "Type");
             this.setSize(300, 160);
             this.setLocationRelativeTo(null);
+            this.getContentPane().setBackground(new Color(0x663399));
             this.setResizable(false);
             this.setLayout(null);
 
             mssgLabel = new JLabel(name + " as:");
-            mssgLabel.setFont(new Font("Ariel", Font.PLAIN, 14));
+            mssgLabel.setFont(new Font("Ariel", Font.BOLD, 16));
             mssgLabel.setBounds(10, 5, 200, 25);
+            mssgLabel.setForeground(Color.white);
 
             String[] TypesArr = {"Tree", "Paper"};
             typeComboBox = new JComboBox(TypesArr);
-            typeComboBox.setFont(new Font("Ariel", Font.PLAIN, 14));
+            typeComboBox.setFont(new Font("Ariel", Font.BOLD, 16));
             typeComboBox.setBounds(10, 35, 260, 25);
             typeComboBox.addActionListener(this);
+            typeComboBox.setFocusable(false);
+
             selectedType = (String) typeComboBox.getItemAt(0);
 
-            cancelButton = new JButton("Cancel");
-            cancelButton.setBounds(10, 80, 100, 25);
-            cancelButton.setFont(new Font("Ariel", Font.PLAIN, 14));
-            cancelButton.addActionListener(this);
-
-            OKButton = new JButton("OK");
-            OKButton.setBounds(170, 80, 100, 25);
-            OKButton.setFont(new Font("Ariel", Font.PLAIN, 14));
-            OKButton.addActionListener(this);
+            cancelButton = createButton("Cancel", 10);
+            OKButton = createButton("OK", 180);
 
             this.add(mssgLabel);
             this.add(typeComboBox);
@@ -54,7 +51,28 @@ public class MainFrame extends JFrame implements ActionListener {
             this.setModal(true);
             this.setVisible(true);
         }
-
+        public JButton createButton(String name, int x) {
+            JButton button = new JButton(name);
+            button.setBounds(x, 80, 100, 30);
+            button.setFont(new Font("Ariel", Font.PLAIN, 14));
+            button.addActionListener(this);
+            button.setFont(new Font("Ariel", Font.BOLD, 16));
+            button.setForeground(Color.white);
+            button.setBorderPainted(false);
+            button.setFocusPainted(false);
+            button.setFocusable(false);
+            button.setContentAreaFilled(false);
+            button.addActionListener(this);
+            button.addMouseListener(new java.awt.event.MouseAdapter() {
+                public void mouseEntered(java.awt.event.MouseEvent evt) {
+                    button.setForeground(new Color(0xd3d3d3));
+                }
+                public void mouseExited(java.awt.event.MouseEvent evt) {
+                    button.setForeground(Color.WHITE);
+                }
+            });
+            return button;
+        }
         @Override
         public void actionPerformed(ActionEvent e) {
             if(e.getSource() == cancelButton) {
@@ -68,10 +86,10 @@ public class MainFrame extends JFrame implements ActionListener {
                 fileChooser.setSelectedFile(new File(System.getProperty("user.dir")));
                 fileChooser.setFileFilter(new FileNameExtensionFilter("TEXT FILES", "txt", "text"));
                 int response = -1;
-                if(this.name == "Import")
+                if(this.name.equals("Import"))
                     response = fileChooser.showOpenDialog(null);
 
-                else if(this.name == "Export")
+                else if(this.name.equals("Export"))
                     response = fileChooser.showSaveDialog(null);
 
                 if (response == JFileChooser.APPROVE_OPTION) {
@@ -91,7 +109,8 @@ public class MainFrame extends JFrame implements ActionListener {
     JButton importButton;
     JButton exportButton;
     JButton printButton;
-
+    ImageIcon printPaperIcon;
+    ImageIcon printTreeIcon;
     Tree tree;
     MainFrame(){
         this.setTitle("Papers");
@@ -106,33 +125,24 @@ public class MainFrame extends JFrame implements ActionListener {
 
         /*******************************************/
 
-        Color sideColor = new Color(0x3F704D);
+        Color sideColor = new Color(0x663399);
 
         sideBarPanel = new JPanel();
         sideBarPanel.setBounds(0, 0, 150, 720);
         sideBarPanel.setBackground(sideColor);
         sideBarPanel.setLayout(null);
 
-        importButton = new JButton("Import");
-        importButton.setBounds(5, 30, 140, 30);
-        importButton.setFont(new Font("Ariel", Font.PLAIN, 14));
-        importButton.setFocusable(false);
-        importButton.addActionListener(this);
+        ImageIcon importIcon = new ImageIcon("icons\\import_icon.png");
+        importButton = createSideButton("Import", 30, importIcon);
 
-        exportButton = new JButton("Export");
-        exportButton.setBounds(5, 85, 140, 30);
-        exportButton.setFont(new Font("Ariel", Font.PLAIN, 14));
-        exportButton.setFocusable(false);
+        ImageIcon exportIcon = new ImageIcon("icons\\export_icon.png");
+        exportButton =createSideButton("Export", 85, exportIcon);;
         exportButton.setEnabled(false);
-        exportButton.addActionListener(this);
 
-
-        printButton= new JButton("Print Paper");
-        printButton.setBounds(5, 140, 140, 50);
-        printButton.setFont(new Font("Ariel", Font.PLAIN, 14));
-        printButton.setFocusable(false);
+        printPaperIcon = new ImageIcon("icons\\paper_icon.png");
+        printTreeIcon = new ImageIcon("icons\\tree_icon.png");
+        printButton= createSideButton("Print Paper", 140, printPaperIcon);
         printButton.setEnabled(false);
-        printButton.addActionListener(this);
 
         sideBarPanel.add(importButton);
         sideBarPanel.add(exportButton);
@@ -142,7 +152,28 @@ public class MainFrame extends JFrame implements ActionListener {
         this.add(drawingPanel);
         this.setVisible(true);
     }
-
+    public JButton createSideButton(String name, int y, ImageIcon icon){
+        JButton button= new JButton(name);
+        button.setBounds(0, y, 150, 25);
+        button.setFont(new Font("Ariel", Font.BOLD, 16));
+        button.setForeground(Color.white);
+        button.setIcon(icon);
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+        button.setFocusable(false);
+        button.setContentAreaFilled(false);
+        button.addActionListener(this);
+        button.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                button.setForeground(new Color(0xd3d3d3));
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                button.setForeground(Color.WHITE);
+            }
+        });
+        return button;
+    }
     @Override
     public void actionPerformed(ActionEvent e) {
         if(e.getSource() == importButton) {
@@ -153,19 +184,22 @@ public class MainFrame extends JFrame implements ActionListener {
                 if(importDialog.getSelectedType().equals("Tree"))
                     try {
                         tree.importStringFile(file);
+                        drawingPanel.paintTree(tree.getRoot());
+                        exportButton.setEnabled(true);
+                        printButton.setEnabled(true);
                     }catch (Exception ex){
                         JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a tree file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
                 else if(importDialog.getSelectedType().equals("Paper"))
                     try {
                         tree.importPaper(file);
+                        drawingPanel.paintTree(tree.getRoot());
+                        exportButton.setEnabled(true);
+                        printButton.setEnabled(true);
                     }catch (Exception ex){
                         JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a paper file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
 
-                drawingPanel.paintTree(tree.getRoot());
-                exportButton.setEnabled(true);
-                printButton.setEnabled(true);
             }
         }
         if(e.getSource() == exportButton){
@@ -189,10 +223,12 @@ public class MainFrame extends JFrame implements ActionListener {
             if(printButton.getText().equals("Print Paper")) {
                 drawingPanel.paintPaper(tree.getRoot());
                 printButton.setText("Print Tree");
+                printButton.setIcon(printTreeIcon);
             }
             else if(printButton.getText().equals("Print Tree")){
                 drawingPanel.paintTree(tree.getRoot());
                 printButton.setText("Print Paper");
+                printButton.setIcon(printPaperIcon);
             }
         }
     }

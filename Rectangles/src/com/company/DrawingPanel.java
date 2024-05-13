@@ -52,7 +52,7 @@ public class DrawingPanel extends JPanel {
             g2d.drawLine(xParent, yParent + 3, x, y);
         }
 
-        g2d.setColor(new Color(0x98FB98));
+        g2d.setColor(new Color(0xCEA2FD));
         g2d.fillOval(x - r / 2, y, r, r);
 
         g2d.setColor(Color.BLACK);
@@ -86,7 +86,7 @@ public class DrawingPanel extends JPanel {
     }
     public void paintPaperUtil(Node node, int x, int y, Graphics2D g2d){
         if(!node.getName().equals("-") && !node.getName().equals("|")){
-            g2d.setColor(new Color(0x98FB98));
+            g2d.setColor(new Color(0xCEA2FD));
             g2d.fillRect(x, y, node.getWidth()*mul,node.getHeight()*mul);
             g2d.setColor(Color.BLACK);
             g2d.drawRect(x, y, node.getWidth()*mul,node.getHeight()*mul);
