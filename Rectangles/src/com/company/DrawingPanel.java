@@ -10,7 +10,7 @@ public class DrawingPanel extends JPanel {
     static int r = 50;
     static int mul = 12;
     DrawingPanel (){
-        this.setPreferredSize(new Dimension(930,720));
+        this.setPreferredSize(new Dimension(930,600));
     }
 
     public void paintTree(Node root){
