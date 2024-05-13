@@ -105,7 +105,7 @@ public class MainFrame extends JFrame implements ActionListener {
     JPanel textPanel, sideBarPanel;
     JTextField stringTreeTextField;
     JLabel stringTreeLabel;
-    JButton importButton, exportButton, printButton;
+    JButton importButton, exportButton, printButton, aboutButton;
     JButton stringTreeEnterButton, stringTreeimportButton;
 
     ImageIcon printPaperIcon, printTreeIcon;
@@ -176,9 +176,13 @@ public class MainFrame extends JFrame implements ActionListener {
         printButton= createSideButton("Print Paper", 140, printPaperIcon);
         printButton.setEnabled(false);
 
+        ImageIcon aboutIcon = new ImageIcon("icons\\about_icon.png");
+        aboutButton = createSideButton("About", 650, aboutIcon);
+
         sideBarPanel.add(importButton);
         sideBarPanel.add(exportButton);
         sideBarPanel.add(printButton);
+        sideBarPanel.add(aboutButton);
         /*******************************************/
         this.add(textPanel);
         this.add(sideBarPanel);
@@ -317,6 +321,9 @@ public class MainFrame extends JFrame implements ActionListener {
             stringTreeTextField.setText(text);
             exportButton.setEnabled(true);
             printButton.setEnabled(true);
+        }
+        if(e.getSource() == aboutButton){
+            new About();
         }
     }
 }
