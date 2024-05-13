@@ -151,9 +151,17 @@ public class MainFrame extends JFrame implements ActionListener {
             if(file != null) {
                 tree = new Tree();
                 if(importDialog.getSelectedType().equals("Tree"))
-                    tree.importStringFile(file);
+                    try {
+                        tree.importStringFile(file);
+                    }catch (Exception ex){
+                        JOptionPane.showMessageDialog(null, "WRONG FILE!!!", "Warning", JOptionPane.WARNING_MESSAGE);
+                    }
                 else if(importDialog.getSelectedType().equals("Paper"))
-                    tree.importPaper(file);
+                    try {
+                        tree.importPaper(file);
+                    }catch (Exception ex){
+                        JOptionPane.showMessageDialog(null, "WRONG FILE!!!", "Warning", JOptionPane.WARNING_MESSAGE);
+                    }
 
                 drawingPanel.paintTree(tree.getRoot());
                 exportButton.setEnabled(true);

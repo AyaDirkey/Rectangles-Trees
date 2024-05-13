@@ -1,9 +1,6 @@
 package com.company;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.*;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Stack;
@@ -174,7 +171,7 @@ public class Tree {
         }
     }
 
-    public void importStringFile(File file){
+    public void importStringFile(File file) throws IOException {
         try{
             BufferedReader br=new BufferedReader(new FileReader(file));
             String line;
@@ -187,6 +184,7 @@ public class Tree {
             this.root=this.buildFromString(need,this.getRoot());
         }catch (Exception e){
             e.printStackTrace();
+            throw e;
         }
     }
 
