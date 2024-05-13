@@ -249,7 +249,10 @@ public class MainFrame extends JFrame implements ActionListener {
                         JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a paper file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
 
-                drawingPanel.paintTree(tree.getRoot());
+                if(printButton.getText().equals("Print Paper"))
+                    drawingPanel.paintTree(tree.getRoot());
+                else if(printButton.getText().equals("Print Tree"))
+                    drawingPanel.paintPaper(tree.getRoot());
                 tree.exportStringFile(dataFile);
                 String text= fileIntoString(dataFile);
                 stringTreeTextField.setText(text);
@@ -299,10 +302,16 @@ public class MainFrame extends JFrame implements ActionListener {
             } catch (IOException ex) {
                 throw new RuntimeException(ex);
             }
+            catch(Exception E){
+                JOptionPane.showMessageDialog(null, "WRONG TREE ENTERED!!! Make sure to Enter a correct expression..", "Warning", JOptionPane.WARNING_MESSAGE);
+            }
             stringTreeTextField.setEditable(false);
             stringTreeEnterButton.setEnabled(false);
 
-            drawingPanel.paintTree(tree.getRoot());
+            if(printButton.getText().equals("Print Paper"))
+                drawingPanel.paintTree(tree.getRoot());
+            else if(printButton.getText().equals("Print Tree"))
+                drawingPanel.paintPaper(tree.getRoot());
             tree.exportStringFile(dataFile);
             String text= fileIntoString(dataFile);
             stringTreeTextField.setText(text);
