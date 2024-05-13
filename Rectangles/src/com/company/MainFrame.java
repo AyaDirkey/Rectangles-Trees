@@ -5,16 +5,93 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
+import java.io.IOException;
 
 public class MainFrame extends JFrame implements ActionListener {
+    
+    public class Type_Export_Import extends JDialog implements ActionListener{
+
+        String name;
+        JLabel mssgLabel;
+        JComboBox typeComboBox;
+        String selectedType;
+        JButton cancelButton;
+        JButton OKButton;
+        File choosenFile;
+        Type_Export_Import (String name) {
+            this.name = name;
+            this.setTitle(name + "Type");
+            this.setSize(300, 160);
+            this.setLocationRelativeTo(null);
+            this.setResizable(false);
+            this.setLayout(null);
+
+            mssgLabel = new JLabel(name + " as:");
+            mssgLabel.setFont(new Font("Ariel", Font.PLAIN, 14));
+            mssgLabel.setBounds(10, 5, 200, 25);
+
+            String[] TypesArr = {"Tree", "Paper"};
+            typeComboBox = new JComboBox(TypesArr);
+            typeComboBox.setFont(new Font("Ariel", Font.PLAIN, 14));
+            typeComboBox.setBounds(10, 35, 260, 25);
+            typeComboBox.addActionListener(this);
+            selectedType = (String) typeComboBox.getItemAt(0);
+
+            cancelButton = new JButton("Cancel");
+            cancelButton.setBounds(10, 80, 100, 25);
+            cancelButton.setFont(new Font("Ariel", Font.PLAIN, 14));
+            cancelButton.addActionListener(this);
+
+            OKButton = new JButton("OK");
+            OKButton.setBounds(170, 80, 100, 25);
+            OKButton.setFont(new Font("Ariel", Font.PLAIN, 14));
+            OKButton.addActionListener(this);
+
+            this.add(mssgLabel);
+            this.add(typeComboBox);
+            this.add(cancelButton);
+            this.add(OKButton);
+            this.setModal(true);
+            this.setVisible(true);
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            if(e.getSource() == cancelButton) {
+                this.dispose();
+            }
+            if(e.getSource() == typeComboBox) {
+                selectedType = (String) typeComboBox.getSelectedItem();
+            }
+            if(e.getSource() == OKButton){
+                JFileChooser fileChooser = new JFileChooser();
+                fileChooser.setSelectedFile(new File(System.getProperty("user.dir")));
+                fileChooser.setFileFilter(new FileNameExtensionFilter("TEXT FILES", "txt", "text"));
+                int response = -1;
+                if(this.name == "Import")
+                    response = fileChooser.showOpenDialog(null);
+
+                else if(this.name == "Export")
+                    response = fileChooser.showSaveDialog(null);
+
+                if (response == JFileChooser.APPROVE_OPTION) {
+                    choosenFile = new File(fileChooser.getSelectedFile().getAbsolutePath());
+                }
+                this.dispose();
+            }
+        }
+        public File getChoosenFile(){return choosenFile;}
+        public String getSelectedType(){return selectedType;}
+
+    }
+    /********************************************************************************************/
     DrawingPanel drawingPanel;
 
     JPanel sideBarPanel;
-    JButton importTree;
-    JButton importPaper;
-    JButton exportTree;
-    JButton exportPaper;
+    JButton importButton;
+    JButton exportButton;
     JButton printButton;
+
     Tree tree;
     MainFrame(){
         this.setTitle("Papers");
@@ -36,41 +113,29 @@ public class MainFrame extends JFrame implements ActionListener {
         sideBarPanel.setBackground(sideColor);
         sideBarPanel.setLayout(null);
 
-        importTree = new JButton("Import Tree");
-        importTree.setBounds(5, 30, 140, 30);
-        importTree.setFont(new Font("Ariel", Font.PLAIN, 14));
-        importTree.setFocusable(false);
-        importTree.addActionListener(this);
+        importButton = new JButton("Import");
+        importButton.setBounds(5, 30, 140, 30);
+        importButton.setFont(new Font("Ariel", Font.PLAIN, 14));
+        importButton.setFocusable(false);
+        importButton.addActionListener(this);
 
-        importPaper = new JButton("Import Paper");
-        importPaper.setBounds(5, 85, 140, 30);
-        importPaper.setFont(new Font("Ariel", Font.PLAIN, 14));
-        importPaper.setFocusable(false);
-        importPaper.addActionListener(this);
+        exportButton = new JButton("Export");
+        exportButton.setBounds(5, 85, 140, 30);
+        exportButton.setFont(new Font("Ariel", Font.PLAIN, 14));
+        exportButton.setFocusable(false);
+        exportButton.setEnabled(false);
+        exportButton.addActionListener(this);
 
-        exportTree = new JButton("Export as Tree");
-        exportTree.setBounds(5, 140, 140, 30);
-        exportTree.setFont(new Font("Ariel", Font.PLAIN, 14));
-        exportTree.setFocusable(false);
-        exportTree.addActionListener(this);
-
-        exportPaper = new JButton("Export as paper");
-        exportPaper.setBounds(5, 195, 140, 30);
-        exportPaper.setFont(new Font("Ariel", Font.PLAIN, 14));
-        exportPaper.setFocusable(false);
-        exportPaper.addActionListener(this);
 
         printButton= new JButton("Print Paper");
-        printButton.setBounds(5, 250, 140, 50);
+        printButton.setBounds(5, 140, 140, 50);
         printButton.setFont(new Font("Ariel", Font.PLAIN, 14));
         printButton.setFocusable(false);
         printButton.setEnabled(false);
         printButton.addActionListener(this);
 
-        sideBarPanel.add(importTree);
-        sideBarPanel.add(importPaper);
-        sideBarPanel.add(exportTree);
-        sideBarPanel.add(exportPaper);
+        sideBarPanel.add(importButton);
+        sideBarPanel.add(exportButton);
         sideBarPanel.add(printButton);
         /*******************************************/
         this.add(sideBarPanel);
@@ -80,17 +145,36 @@ public class MainFrame extends JFrame implements ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if(e.getSource() == importTree) {
-            JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setSelectedFile(new File(System.getProperty("user.dir")));
-            fileChooser.setFileFilter(new FileNameExtensionFilter("TEXT FILES", "txt", "text"));
-            int response = fileChooser.showOpenDialog(null);
-            if(response == JFileChooser.APPROVE_OPTION) {
-                File file = new File(fileChooser.getSelectedFile().getAbsolutePath());
+        if(e.getSource() == importButton) {
+            Type_Export_Import importDialog = new Type_Export_Import("Import");
+            File file = importDialog.getChoosenFile();
+            if(file != null) {
                 tree = new Tree();
-                tree.importStringFile(file);
+                if(importDialog.getSelectedType().equals("Tree"))
+                    tree.importStringFile(file);
+                else if(importDialog.getSelectedType().equals("Paper"))
+                    tree.importPaper(file);
+
                 drawingPanel.paintTree(tree.getRoot());
+                exportButton.setEnabled(true);
                 printButton.setEnabled(true);
+            }
+        }
+        if(e.getSource() == exportButton){
+            Type_Export_Import exporttDialog = new Type_Export_Import("Export");
+            File file = exporttDialog.getChoosenFile();
+            if(file != null) {
+                if (!file.exists()) {
+                    try {
+                        file.createNewFile();
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    }
+                }
+                if(exporttDialog.getSelectedType().equals("Tree"))
+                    tree.exportStringFile(file);
+                else if(exporttDialog.getSelectedType().equals("Paper"))
+                    tree.exportPaper(file);
             }
         }
         if(e.getSource() == printButton) {

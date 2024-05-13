@@ -8,7 +8,7 @@ public class DrawingPanel extends JPanel {
     Node root;
     String printType;
     static int r = 50;
-    static int mul = 7;
+    static int mul = 12;
     DrawingPanel (){
         this.setPreferredSize(new Dimension(930,720));
     }
