@@ -48,6 +48,10 @@ public class DrawingPanel extends JPanel {
         }
     }
     public void paintTreeUtil(Node node, int x0, int x, int y, int w, int xParent, int yParent, Graphics2D g2d) {
+        if (xParent != -1 && yParent != -1) {
+            g2d.drawLine(xParent, yParent + 3, x, y);
+        }
+
         g2d.setColor(new Color(0x98FB98));
         g2d.fillOval(x - r / 2, y, r, r);
 
@@ -61,9 +65,7 @@ public class DrawingPanel extends JPanel {
         int fx = x - (int) bounds.getWidth() / 2;
         g2d.drawString(name, fx, fy);
 
-        if (xParent != -1 && yParent != -1) {
-            g2d.drawLine(xParent, yParent, x, y);
-        }
+
         xParent = x;
         yParent = y + r;
         w = w / 2;
