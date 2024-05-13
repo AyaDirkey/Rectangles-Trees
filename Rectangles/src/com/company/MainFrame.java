@@ -154,13 +154,13 @@ public class MainFrame extends JFrame implements ActionListener {
                     try {
                         tree.importStringFile(file);
                     }catch (Exception ex){
-                        JOptionPane.showMessageDialog(null, "WRONG FILE!!!", "Warning", JOptionPane.WARNING_MESSAGE);
+                        JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a tree file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
                 else if(importDialog.getSelectedType().equals("Paper"))
                     try {
                         tree.importPaper(file);
                     }catch (Exception ex){
-                        JOptionPane.showMessageDialog(null, "WRONG FILE!!!", "Warning", JOptionPane.WARNING_MESSAGE);
+                        JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a paper file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
 
                 drawingPanel.paintTree(tree.getRoot());

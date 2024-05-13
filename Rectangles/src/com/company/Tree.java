@@ -289,7 +289,7 @@ public class Tree {
         return ret;
     }
 
-    public void importPaper(File file){
+    public void importPaper(File file) throws IOException {
         try{
             BufferedReader br=new BufferedReader(new FileReader(file));
             int in=-1;
@@ -303,6 +303,7 @@ public class Tree {
             br.close();
         }catch (Exception e){
             e.printStackTrace();
+            throw e;
         }
     }
 }
