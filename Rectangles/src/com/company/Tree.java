@@ -443,5 +443,20 @@ public class Tree {
         }
     }
 
-    //public int checkerFromString(String )
+    public void rotateRectangle(){
+        if(this.root==null)return;
+        Queue<Node>queue=new LinkedList<>();
+        queue.add(this.root);
+        while(!queue.isEmpty()){
+            Node temp=queue.remove();
+            int x=temp.getWidth();
+            temp.setWidth(temp.getHeight());
+            temp.setHeight(x);
+            if((!temp.getName().equals("|")) && (!temp.getName().equals("-")))continue;
+            if(temp.getName().equals("|"))temp.setName("-");
+            else temp.setName("|");
+            queue.add(temp.getLeftChild());
+            queue.add(temp.getRightChild());
+        }
+    }
 }

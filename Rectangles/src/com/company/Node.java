@@ -51,6 +51,10 @@ public class Node {
         return this.getName()+"["+this.getWidth()+","+this.getHeight()+"]";
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public String getDPName(){
         return "["+this.getWidth()+","+this.getHeight()+"]";
     }
