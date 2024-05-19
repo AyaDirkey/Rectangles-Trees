@@ -50,4 +50,8 @@ public class Node {
     public String printNode(){
         return this.getName()+"["+this.getWidth()+","+this.getHeight()+"]";
     }
+
+    public String getDPName(){
+        return "["+this.getWidth()+","+this.getHeight()+"]";
+    }
 }

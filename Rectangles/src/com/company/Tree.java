@@ -1,15 +1,17 @@
 package com.company;
 
 import java.io.*;
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.Stack;
-
+import java.util.*;
 public class Tree {
     private Node root;
-
+    private HashSet<String>DP;
+    private Stack<TupleIIB>memo;
+    private int totalNumber;
     public Tree() {
-        root=null;
+        this.root=null;
+        this.DP=new HashSet<>();
+        this.memo=new Stack<>();
+        this.totalNumber=0;
     }
 
     public Node getRoot() {
@@ -200,6 +202,7 @@ public class Tree {
             e.printStackTrace();
         }
     }
+
     public String  exportStringDFS(Node current){
         if(current==null)return "";
         if(current.getName().equals("|")||current.getName().equals("-")){
@@ -231,6 +234,7 @@ public class Tree {
         }
 
     }
+
     public char[][] exportPaperDFS(){
         char[][] ret=new char[1010][1010];
         if(this.root==null)return ret;
@@ -306,4 +310,138 @@ public class Tree {
             throw e;
         }
     }
+
+    public boolean checkPerfectPacking(ArrayList<Node> currentNodes){
+        if(currentNodes.isEmpty())return false;
+        if(currentNodes.size()==1)return true;
+        Collections.sort(currentNodes,new NodeComparator());
+        String name="";
+        for(int i=0;i<currentNodes.size();i++){
+            name+=currentNodes.get(i).getDPName();
+        }
+        if(this.DP.contains(name))return false;
+        this.DP.add(name);
+        for(int i=0;i<currentNodes.size();i++){
+            for(int j=i+1;j<currentNodes.size();j++){
+                if(currentNodes.get(i).getWidth()==currentNodes.get(j).getWidth()){
+                    ArrayList<Node>next=new ArrayList<>();
+                    for(int k=0;k<currentNodes.size();k++){
+                        if(k==i||k==j)continue;
+                        next.add(currentNodes.get(k));
+                    }
+                    Node node=new Node("-",currentNodes.get(i).getHeight()+currentNodes.get(j).getHeight(),currentNodes.get(i).getWidth());
+                    next.add(node);
+                    TupleIIB temp=new TupleIIB(i,j,false);
+                    this.memo.push(temp);
+                    if(checkPerfectPacking(next))return true;
+                    this.memo.pop();
+                }
+                if(currentNodes.get(i).getHeight()==currentNodes.get(j).getHeight()){
+                    ArrayList<Node>next=new ArrayList<>();
+                    for(int k=0;k<currentNodes.size();k++){
+                        if(k==i||k==j)continue;
+                        next.add(currentNodes.get(k));
+                    }
+                    Node node=new Node("|",currentNodes.get(i).getHeight(),currentNodes.get(i).getWidth()+currentNodes.get(j).getWidth());
+                    next.add(node);
+                    TupleIIB temp=new TupleIIB(i,j,true);
+                    this.memo.push(temp);
+                    if(checkPerfectPacking(next))return true;
+                    this.memo.pop();
+                }
+            }
+        }
+        return false;
+    }
+
+    public void buildFromStack(ArrayList<Node>nodes){
+        ArrayList<TupleIIB>operations=new ArrayList<>();
+        while(!memo.isEmpty()){
+            operations.add(memo.pop());
+        }
+        for(int i=operations.size()-1;i>=0;i--){
+            Collections.sort(nodes,new NodeComparator());
+            int x,y;
+            boolean z;
+            x=operations.get(i).getX();
+            y=operations.get(i).getY();
+            if(x<y){
+                int a=x;
+                x=y;
+                y=a;
+            }
+            z=operations.get(i).getZ();
+            if(z){
+                Node temp=new Node("|",nodes.get(x).getHeight(),nodes.get(x).getWidth()+nodes.get(y).getWidth());
+                temp.setRightChild(nodes.get(x));
+                temp.setLeftChild(nodes.get(y));
+                nodes.remove(x);
+                nodes.remove(y);
+                nodes.add(temp);
+            }else{
+                Node temp=new Node("-",nodes.get(x).getHeight()+nodes.get(y).getHeight(),nodes.get(x).getWidth());
+                temp.setRightChild(nodes.get(x));
+                temp.setLeftChild(nodes.get(y));
+                nodes.remove(x);
+                nodes.remove(y);
+                nodes.add(temp);
+            }
+        }
+        this.root=nodes.get(0);
+    }
+
+    public void knapsack(ArrayList<Node> allNodes,ArrayList<Node>tempNodes,int index){
+        if(index==allNodes.size()){
+            this.DP.clear();
+            this.memo.clear();
+            if(this.checkPerfectPacking(new ArrayList<>(tempNodes)))this.totalNumber++;
+            return;
+        }
+        knapsack(allNodes,tempNodes,index+1);
+        tempNodes.add(allNodes.get(index));
+        knapsack(allNodes,tempNodes,index+1);
+        tempNodes.remove(tempNodes.size()-1);
+    }
+
+    public int specifier(ArrayList<Node>nodes,boolean type){
+        if(!type){
+            this.totalNumber=0;
+            knapsack(nodes,new ArrayList<>(),0);
+            return this.totalNumber;
+        }
+        this.DP.clear();
+        this.memo.clear();
+        if(this.checkPerfectPacking(nodes)){
+            this.buildFromStack(nodes);
+            return 1;
+        }
+        return 0;
+    }
+
+    public int checkerFromFile(File file,boolean type) {
+        try{
+            BufferedReader br=new BufferedReader(new FileReader(file));
+            ArrayList<Node>nodes=new ArrayList<>();
+            String line;
+            while((line=br.readLine())!=null){
+                String[] data=new String[3];
+                data=line.split("\\[|,|\\]");
+                String name;
+                int height;
+                int width;
+                name = data[0];
+                width = Integer.parseInt(data[1]);
+                height = Integer.parseInt(data[2]);
+                Node node=new Node(name,height,width);
+                nodes.add(node);
+            }
+            br.close();
+            return this.specifier(nodes,type);
+        }catch (Exception e){
+            e.printStackTrace();
+            return -1;
+        }
+    }
+
+    //public int checkerFromString(String )
 }
