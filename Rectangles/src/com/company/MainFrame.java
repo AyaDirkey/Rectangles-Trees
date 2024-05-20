@@ -43,6 +43,7 @@ public class MainFrame extends JFrame implements ActionListener {
         treesControlerPanel.setBounds(540, 540, 150, 30);
         treesControlerPanel.setLayout(null);
         treesControlerPanel.setVisible(false);
+        treesControlerPanel.setBackground(Color.WHITE);
 
         prevTreeButton = new JButton("<-");
         prevTreeButton.setBounds(0, 0, 50, 30);
