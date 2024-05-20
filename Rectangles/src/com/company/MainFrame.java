@@ -1,107 +1,21 @@
 package com.company;
 
 import javax.swing.*;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
 
 public class MainFrame extends JFrame implements ActionListener {
-    
-    public class Type_Export_Import extends JDialog implements ActionListener{
-        String name;
-        JLabel mssgLabel;
-        JComboBox typeComboBox;
-        String selectedType;
-        JButton cancelButton, OKButton;
-        File choosenFile;
-        Type_Export_Import (String name) {
-            this.name = name;
-            this.setTitle(name + "Type");
-            this.setSize(300, 160);
-            this.setLocationRelativeTo(null);
-            this.getContentPane().setBackground(new Color(0x663399));
-            this.setResizable(false);
-            this.setLayout(null);
-            mssgLabel = new JLabel(name + " as:");
-            mssgLabel.setFont(new Font("Ariel", Font.BOLD, 16));
-            mssgLabel.setBounds(10, 5, 200, 25);
-            mssgLabel.setForeground(Color.white);
-            String[] TypesArr = {"Tree", "Paper"};
-            typeComboBox = new JComboBox(TypesArr);
-            typeComboBox.setFont(new Font("Ariel", Font.BOLD, 16));
-            typeComboBox.setBounds(10, 35, 260, 25);
-            typeComboBox.addActionListener(this);
-            typeComboBox.setFocusable(false);
-            selectedType = (String) typeComboBox.getItemAt(0);
-            cancelButton = createButton("Cancel", 10);
-            OKButton = createButton("OK", 180);
-            this.add(mssgLabel);
-            this.add(typeComboBox);
-            this.add(cancelButton);
-            this.add(OKButton);
-            this.setModal(true);
-            this.setVisible(true);
-        }
-        public JButton createButton(String name, int x) {
-            JButton button = new JButton(name);
-            button.setBounds(x, 80, 100, 30);
-            button.addActionListener(this);
-            button.setFont(new Font("Ariel", Font.BOLD, 16));
-            button.setForeground(Color.white);
-            button.setBorderPainted(false);
-            button.setFocusPainted(false);
-            button.setFocusable(false);
-            button.setContentAreaFilled(false);
-            button.addMouseListener(new java.awt.event.MouseAdapter() {
-                public void mouseEntered(java.awt.event.MouseEvent evt) {
-                    button.setForeground(new Color(0xd3d3d3));
-                }
-                public void mouseExited(java.awt.event.MouseEvent evt) {
-                    button.setForeground(Color.WHITE);
-                }
-            });
-            return button;
-        }
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            if(e.getSource() == cancelButton) {
-                this.dispose();
-            }
-            if(e.getSource() == typeComboBox) {
-                selectedType = (String) typeComboBox.getSelectedItem();
-            }
-            if(e.getSource() == OKButton){
-                JFileChooser fileChooser = new JFileChooser();
-                fileChooser.setSelectedFile(new File(System.getProperty("user.dir")));
-                fileChooser.setFileFilter(new FileNameExtensionFilter("TEXT FILES", "txt", "text"));
-                int response = -1;
-                if(this.name.equals("Import"))
-                    response = fileChooser.showOpenDialog(null);
-                else if(this.name.equals("Export"))
-                    response = fileChooser.showSaveDialog(null);
-                if (response == JFileChooser.APPROVE_OPTION) {
-                    choosenFile = new File(fileChooser.getSelectedFile().getAbsolutePath());
-                }
-                this.dispose();
-            }
-        }
-        public File getChoosenFile(){return choosenFile;}
-        public String getSelectedType(){return selectedType;}
-
-    }
-    /********************************************************************************************/
-
     DrawingPanel drawingPanel;
     JPanel textPanel, sideBarPanel;
     JTextField stringTreeTextField;
     JLabel stringTreeLabel, maxNumPapersLabel;
-    JButton importButton, exportButton, printButton, checkerButton, countPapersButton, aboutButton;
+    JButton importButton, exportButton, printButton, checkAddPapersButton, countPapersButton, rotateButton, aboutButton;
     JButton stringTreeEnterButton, stringTreeimportButton;
-
     ImageIcon printPaperIcon, printTreeIcon;
     Tree tree;
     File dataFile;
+    int max_num;
     MainFrame(){
         this.setTitle("Papers");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -158,22 +72,22 @@ public class MainFrame extends JFrame implements ActionListener {
         sideBarPanel.setBackground(sideColor);
         sideBarPanel.setBorder(BorderFactory.createLineBorder(Color.black));
         sideBarPanel.setLayout(null);
-
-        ImageIcon importIcon = new ImageIcon("icons\\import_icon.png");
-        importButton = createSideButton("Import", 30, importIcon);
-
-        ImageIcon exportIcon = new ImageIcon("icons\\export_icon.png");
-        exportButton =createSideButton("Export", 85, exportIcon);;
+        int y_button = 30;
+        int ym_button = 55;
+        importButton = createSideButton("Import", y_button,  new ImageIcon("icons\\import_icon.png"));
+        exportButton =createSideButton("Export", y_button + ym_button, new ImageIcon("icons\\export_icon.png"));;
         exportButton.setEnabled(false);
 
         printPaperIcon = new ImageIcon("icons\\paper_icon.png");
         printTreeIcon = new ImageIcon("icons\\tree_icon.png");
-        printButton= createSideButton("Print Paper", 140, printPaperIcon);
+        printButton= createSideButton("Print Paper", y_button + 2*ym_button, printPaperIcon);
         printButton.setEnabled(false);
 
-        checkerButton = createSideButton("IDK1", 195, printTreeIcon);
-        countPapersButton = createSideButton("IDK2", 250, printTreeIcon);
-
+        rotateButton =  createSideButton("Rotate", y_button + 3*ym_button, new ImageIcon("icons\\rotate_icon.png"));
+        rotateButton.setEnabled(false);
+        checkAddPapersButton = createSideButton("Add Papers", y_button + 4*ym_button, new ImageIcon("icons\\add_icon.png"));
+        countPapersButton = createSideButton("Print Papers", y_button + 5*ym_button, new ImageIcon("icons\\papers_icon.png"));
+        countPapersButton.setEnabled(false);
         ImageIcon aboutIcon = new ImageIcon("icons\\about_icon.png");
         aboutButton = createSideButton("About", 650, aboutIcon);
 
@@ -181,7 +95,8 @@ public class MainFrame extends JFrame implements ActionListener {
         sideBarPanel.add(exportButton);
         sideBarPanel.add(printButton);
         sideBarPanel.add(aboutButton);
-        sideBarPanel.add(checkerButton);
+        sideBarPanel.add(rotateButton);
+        sideBarPanel.add(checkAddPapersButton);
         sideBarPanel.add(countPapersButton);
         /*******************************************/
         this.add(textPanel);
@@ -191,7 +106,7 @@ public class MainFrame extends JFrame implements ActionListener {
     }
     public JButton createSideButton(String name, int y, ImageIcon icon){
         JButton button= new JButton(name);
-        button.setBounds(0, y, 150, 25);
+        button.setBounds(0, y, 170, 25);
         button.setFont(new Font("Ariel", Font.BOLD, 16));
         button.setForeground(Color.white);
         button.setIcon(icon);
@@ -232,10 +147,42 @@ public class MainFrame extends JFrame implements ActionListener {
             e.printStackTrace();
         }
     }
+
+    public void stringToFilePapers (String text){
+        try{
+            FileWriter fw=new FileWriter(dataFile);
+            text = text.replace(" ","");
+            String[] papersArray = text.split("[\\(\\)\\|\\-]");
+            for (int i = 0; i<papersArray.length; i++) {
+                if(papersArray[i].isEmpty())
+                    continue;
+                fw.write(papersArray[i]);
+                if(i != papersArray.length - 1)
+                    fw.write("\n");
+            }
+            fw.flush();
+            fw.close();
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+    }
+
+    public void afterPaintingProcedures(){
+        tree.exportStringFile(dataFile);
+        String text= fileIntoString(dataFile);
+        stringTreeTextField.setText(text);
+        stringToFilePapers(text);
+        max_num = tree.checkerFromFile(dataFile, false);
+        maxNumPapersLabel.setText(maxNumPapersLabel.getText() + max_num);
+        exportButton.setEnabled(true);
+        printButton.setEnabled(true);
+        rotateButton.setEnabled(true);
+        countPapersButton.setEnabled(true);
+    }
     @Override
     public void actionPerformed(ActionEvent e) {
         if(e.getSource() == importButton) {
-            Type_Export_Import importDialog = new Type_Export_Import("Import");
+            ExportImportType importDialog = new ExportImportType("Import");
             File file = importDialog.getChoosenFile();
             if(file != null) {
                 tree = new Tree();
@@ -257,16 +204,12 @@ public class MainFrame extends JFrame implements ActionListener {
                     drawingPanel.paintTree(tree.getRoot());
                 else if(printButton.getText().equals("Print Tree"))
                     drawingPanel.paintPaper(tree.getRoot());
-                tree.exportStringFile(dataFile);
-                String text= fileIntoString(dataFile);
-                stringTreeTextField.setText(text);
-                maxNumPapersLabel.setText(maxNumPapersLabel.getText() + "17");
-                exportButton.setEnabled(true);
-                printButton.setEnabled(true);
+
+                afterPaintingProcedures();
             }
         }
         if(e.getSource() == exportButton){
-            Type_Export_Import exporttDialog = new Type_Export_Import("Export");
+            ExportImportType exporttDialog = new ExportImportType("Export");
             File file = exporttDialog.getChoosenFile();
             if(file != null) {
                 if (!file.exists()) {
@@ -317,17 +260,20 @@ public class MainFrame extends JFrame implements ActionListener {
                 drawingPanel.paintTree(tree.getRoot());
             else if(printButton.getText().equals("Print Tree"))
                 drawingPanel.paintPaper(tree.getRoot());
-            tree.exportStringFile(dataFile);
-            String text= fileIntoString(dataFile);
-            stringTreeTextField.setText(text);
-            maxNumPapersLabel.setText(maxNumPapersLabel.getText() + "17");
-            exportButton.setEnabled(true);
-            printButton.setEnabled(true);
+            afterPaintingProcedures();
         }
-        if(e.getSource() == aboutButton){
-            new About();
+
+        if(e.getSource() == rotateButton) {
+            if(tree != null){
+                tree.rotateRectangle();
+                if(printButton.getText().equals("Print Paper"))
+                    drawingPanel.paintTree(tree.getRoot());
+                else if(printButton.getText().equals("Print Tree"))
+                    drawingPanel.paintPaper(tree.getRoot());
+                afterPaintingProcedures();
+            }
         }
-        if(e.getSource() == checkerButton) {
+        if(e.getSource() == checkAddPapersButton) {
             InputPapersDialog inputPapersDialog= new InputPapersDialog();
             File file = inputPapersDialog.getFile();
             if(file != null){
@@ -348,28 +294,14 @@ public class MainFrame extends JFrame implements ActionListener {
                         printButton.setText("Print Paper");
                         printButton.setIcon(printPaperIcon);
                     }
-                    tree.exportStringFile(dataFile);
-                    String text = fileIntoString(dataFile);
-                    stringTreeTextField.setText(text);
-                    exportButton.setEnabled(true);
-                    printButton.setEnabled(true);
+                    afterPaintingProcedures();
                 }
             }
         }
         if(e.getSource() == countPapersButton) {
-           /* JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setSelectedFile(new File(System.getProperty("user.dir")));
-            fileChooser.setFileFilter(new FileNameExtensionFilter("TEXT FILES", "txt", "text"));
-            int response = fileChooser.showOpenDialog(null);
-            if (response == JFileChooser.APPROVE_OPTION) {
-                File file = new File(fileChooser.getSelectedFile().getAbsolutePath());
-                tree = new Tree();
-                int max_num = tree.checkerFromFile(file, false);
-                JOptionPane.showMessageDialog(null, max_num + " Papers can be formed out of those papers", "information", JOptionPane.INFORMATION_MESSAGE);
-
-            }
-            */
-
+        }
+        if(e.getSource() == aboutButton){
+            new About();
         }
 
     }
