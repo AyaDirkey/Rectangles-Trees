@@ -58,7 +58,7 @@ public class MainFrame extends JFrame implements ActionListener {
                     drawingPanel.paintTree(currtree.getRoot());
                 else if(printButton.getText().equals("Print Tree"))
                     drawingPanel.paintPaper(currtree.getRoot());
-                tree.getCombinationsTrees().get(indexTree).exportStringFile(dataFile);
+                currtree.exportStringFile(dataFile);
                 String text= fileIntoString(dataFile);
                 stringTreeTextField.setText(text);
                 if(indexTree == 0){
@@ -86,7 +86,7 @@ public class MainFrame extends JFrame implements ActionListener {
                     drawingPanel.paintTree(currtree.getRoot());
                 else if(printButton.getText().equals("Print Tree"))
                     drawingPanel.paintPaper(currtree.getRoot());
-                tree.getCombinationsTrees().get(indexTree).exportStringFile(dataFile);
+                currtree.exportStringFile(dataFile);
                 String text= fileIntoString(dataFile);
                 stringTreeTextField.setText(text);
                 if(indexTree == max_num - 1){
@@ -240,19 +240,17 @@ public class MainFrame extends JFrame implements ActionListener {
         }
     }
 
-    public void afterPaintingProcedures(){
+    public void afterPaintingProcedures(Tree tree){
         tree.exportStringFile(dataFile);
         String text= fileIntoString(dataFile);
         stringTreeTextField.setText(text);
         stringToFilePapers(text);
-        max_num = tree.checkerFromFile(dataFile, false);
-        maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
         exportButton.setEnabled(true);
         printButton.setEnabled(true);
         rotateButton.setEnabled(true);
         countPapersButton.setEnabled(true);
         deleteButton.setEnabled(true);
-        currtree = tree;
+
     }
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -260,12 +258,10 @@ public class MainFrame extends JFrame implements ActionListener {
             ExportImportType importDialog = new ExportImportType("Import");
             File file = importDialog.getChoosenFile();
             if(file != null) {
-                treesControlerPanel.setVisible(false);
                 tree = new Tree();
                 if(importDialog.getSelectedType().equals("Tree"))
                     try {
                         tree.importStringFile(file);
-
                     }catch (Exception ex){
                         JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a tree file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
@@ -281,7 +277,12 @@ public class MainFrame extends JFrame implements ActionListener {
                 else if(printButton.getText().equals("Print Tree"))
                     drawingPanel.paintPaper(tree.getRoot());
 
-                afterPaintingProcedures();
+                treesControlerPanel.setVisible(false);
+                afterPaintingProcedures(tree);
+                max_num = tree.checkerFromFile(dataFile, false);
+                maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
+                currtree = tree;
+
             }
         }
         if(e.getSource() == exportButton){
@@ -296,12 +297,12 @@ public class MainFrame extends JFrame implements ActionListener {
         }
         if(e.getSource() == printButton) {
             if(printButton.getText().equals("Print Paper")) {
-                drawingPanel.paintPaper(tree.getRoot());
+                drawingPanel.paintPaper(currtree.getRoot());
                 printButton.setText("Print Tree");
                 printButton.setIcon(printTreeIcon);
             }
             else if(printButton.getText().equals("Print Tree")){
-                drawingPanel.paintTree(tree.getRoot());
+                drawingPanel.paintTree(currtree.getRoot());
                 printButton.setText("Print Paper");
                 printButton.setIcon(printPaperIcon);
             }
@@ -330,17 +331,21 @@ public class MainFrame extends JFrame implements ActionListener {
                 drawingPanel.paintTree(tree.getRoot());
             else if(printButton.getText().equals("Print Tree"))
                 drawingPanel.paintPaper(tree.getRoot());
-            afterPaintingProcedures();
+            afterPaintingProcedures(tree);
+            max_num = tree.checkerFromFile(dataFile, false);
+            maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
+            currtree = tree;
+
         }
 
         if(e.getSource() == rotateButton) {
-            if(tree != null){
-                tree.rotateRectangle();
+            if(currtree != null){
+                currtree.rotateRectangle();
                 if(printButton.getText().equals("Print Paper"))
-                    drawingPanel.paintTree(tree.getRoot());
+                    drawingPanel.paintTree(currtree.getRoot());
                 else if(printButton.getText().equals("Print Tree"))
-                    drawingPanel.paintPaper(tree.getRoot());
-                afterPaintingProcedures();
+                    drawingPanel.paintPaper(currtree.getRoot());
+                afterPaintingProcedures(currtree);
             }
         }
         if(e.getSource() == checkAddPapersButton) {
@@ -365,12 +370,17 @@ public class MainFrame extends JFrame implements ActionListener {
                         printButton.setIcon(printPaperIcon);
                     }
                     treesControlerPanel.setVisible(false);
-                    afterPaintingProcedures();
+                    afterPaintingProcedures(tree);
+                    max_num = tree.checkerFromFile(dataFile, false);
+                    maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
+                    currtree = tree;
+
                 }
             }
         }
         if(e.getSource() == deleteButton) {
             this.tree = null;
+            this.currtree = null;
             drawingPanel.paintTree(null);
             drawingPanel.paintPaper(null);
             stringTreeTextField.setText("");
@@ -386,6 +396,7 @@ public class MainFrame extends JFrame implements ActionListener {
             indexTree = 0;
             treesControlerPanel.setVisible(true);
             prevTreeButton.setEnabled(false);
+            treeIndexLabel.setText(Integer.toString(indexTree + 1));
             if(max_num > 0) {
                 currtree = tree.getCombinationsTrees().get(0);
                 if(printButton.getText().equals("Print Paper"))
