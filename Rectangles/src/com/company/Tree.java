@@ -7,15 +7,34 @@ public class Tree {
     private HashSet<String>DP;
     private Stack<TupleIIB>memo;
     private int totalNumber;
+    private ArrayList<Tree> combinationsTrees;
+
     public Tree() {
         this.root=null;
         this.DP=new HashSet<>();
         this.memo=new Stack<>();
         this.totalNumber=0;
+        this.combinationsTrees=new ArrayList<>();
+    }
+
+    public Tree(Node root){
+        this.root=root;
+        this.DP=new HashSet<>();
+        this.memo=new Stack<>();
+        this.totalNumber=0;
+        this.combinationsTrees=new ArrayList<>();
     }
 
     public Node getRoot() {
         return root;
+    }
+
+    public ArrayList<Tree> getCombinationsTrees() {
+        return combinationsTrees;
+    }
+
+    public int getTotalNumber() {
+        return totalNumber;
     }
 
     public String[] customSplit(String text, String... separators){
@@ -354,7 +373,7 @@ public class Tree {
         return false;
     }
 
-    public void buildFromStack(ArrayList<Node>nodes){
+    public Node buildFromStack(ArrayList<Node>nodes){
         ArrayList<TupleIIB>operations=new ArrayList<>();
         while(!memo.isEmpty()){
             operations.add(memo.pop());
@@ -387,32 +406,38 @@ public class Tree {
                 nodes.add(temp);
             }
         }
-        this.root=nodes.get(0);
+        return nodes.get(0);
     }
 
-    public void knapsack(ArrayList<Node> allNodes,ArrayList<Node>tempNodes,int index){
+    public void allCombinations(ArrayList<Node> allNodes, ArrayList<Node>tempNodes, int index){
         if(index==allNodes.size()){
             this.DP.clear();
             this.memo.clear();
-            if(this.checkPerfectPacking(new ArrayList<>(tempNodes)))this.totalNumber++;
+            if(this.checkPerfectPacking(new ArrayList<>(tempNodes))){
+                this.totalNumber++;
+                ArrayList<Node>tt=new ArrayList<>(tempNodes);
+                Tree temp=new Tree(this.buildFromStack(tt));
+                this.combinationsTrees.add(temp);
+            }
             return;
         }
-        knapsack(allNodes,tempNodes,index+1);
+        allCombinations(allNodes,tempNodes,index+1);
         tempNodes.add(allNodes.get(index));
-        knapsack(allNodes,tempNodes,index+1);
+        allCombinations(allNodes,tempNodes,index+1);
         tempNodes.remove(tempNodes.size()-1);
     }
 
     public int specifier(ArrayList<Node>nodes,boolean type){
         if(!type){
             this.totalNumber=0;
-            knapsack(nodes,new ArrayList<>(),0);
+            this.combinationsTrees.clear();
+            allCombinations(nodes,new ArrayList<>(),0);
             return this.totalNumber;
         }
         this.DP.clear();
         this.memo.clear();
         if(this.checkPerfectPacking(nodes)){
-            this.buildFromStack(nodes);
+            this.root=this.buildFromStack(nodes);
             return 1;
         }
         return 0;
