@@ -98,6 +98,7 @@ public class InputPapersDialog extends JDialog implements ActionListener {
         stringButton = createButton("String", 100);
         stringButton.addActionListener(this);
         fileButton = createButton("File", 190);
+        fileButton.addActionListener(this);
 
         this.add(mssgTextArea);
         this.add(fileButton);
