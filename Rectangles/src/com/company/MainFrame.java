@@ -312,8 +312,8 @@ public class MainFrame extends JFrame implements ActionListener {
 
                 treesControlerPanel.setVisible(false);
                 afterPaintingProcedures(tree);
-                max_num = tree.checkerFromFile(dataFile, false);
-                maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
+                /*max_num = tree.checkerFromFile(dataFile, false);
+                maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);*/
                 currtree = tree;
 
             }
@@ -365,8 +365,8 @@ public class MainFrame extends JFrame implements ActionListener {
             else if(printButton.getText().equals("Print Tree"))
                 drawingPanel.paintPaper(tree.getRoot());
             afterPaintingProcedures(tree);
-            max_num = tree.checkerFromFile(dataFile, false);
-            maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
+            /*max_num = tree.checkerFromFile(dataFile, false);
+            maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);*/
             currtree = tree;
 
         }
@@ -408,9 +408,9 @@ public class MainFrame extends JFrame implements ActionListener {
                     }
                     treesControlerPanel.setVisible(false);
                     afterPaintingProcedures(tree);
-                    max_num = tree.checkerFromFile(dataFile, false);
+                    /*max_num = tree.checkerFromFile(dataFile, false);
                     maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
-                    currtree = tree;
+                    */currtree = tree;
 
                 }
             }
@@ -430,6 +430,8 @@ public class MainFrame extends JFrame implements ActionListener {
             treesControlerPanel.setVisible(false);
         }
         if(e.getSource() == countPapersButton) {
+            max_num = tree.checkerFromFile(dataFile, false);
+            maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
             if(rotated == 1) {
                 currtree.rotateRectangle();
                 rotated = 0;
