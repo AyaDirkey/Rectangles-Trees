@@ -1,6 +1,9 @@
 package com.company;
 
 import javax.swing.*;
+import javax.swing.border.Border;
+import javax.swing.border.LineBorder;
+import javax.swing.border.TitledBorder;
 import javax.swing.plaf.metal.MetalLookAndFeel;
 import java.awt.*;
 import java.awt.event.*;
@@ -27,11 +30,8 @@ public class MainFrame extends JFrame implements ActionListener {
         this.setLayout(null);
         this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
         this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);
-        JDialog.setDefaultLookAndFeelDecorated(true);
         dataFile= new File("data.txt");
-
         Color sideColor = new Color(0x663399);
-
         drawingPanel = new DrawingPanel();
         drawingPanel.setBounds(150, 0, 930, 570);
 
