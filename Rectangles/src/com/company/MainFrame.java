@@ -17,12 +17,12 @@ public class MainFrame extends JFrame implements ActionListener {
     JButton importButton, exportButton, printButton, checkAddPapersButton, countPapersButton, rotateButton, deleteButton, aboutButton;
     JButton stringTreeEnterButton, stringTreeimportButton;
     JPanel treesControlerPanel;
-    JButton nextTreeButton, prevTreeButton;
+    JButton nextTreeButton, prevTreeButton, backOriginalButton;
     JLabel treeIndexLabel;
     ImageIcon printPaperIcon, printTreeIcon;
     Tree tree, currtree;
     File dataFile;
-    int max_num, indexTree;
+    int max_num, indexTree, rotated;
     MainFrame(){
 
         this.setTitle("Papers");
@@ -34,23 +34,51 @@ public class MainFrame extends JFrame implements ActionListener {
         this.getContentPane().setBackground(Color.white);
         /*this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
         this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);*/
+        rotated = 0;
         dataFile= new File("data.txt");
         Color sideColor = new Color(0x663399);
         drawingPanel = new DrawingPanel();
         drawingPanel.setBounds(150, 0, 930, 540);
         /**********************************************************************/
         treesControlerPanel = new JPanel();
-        treesControlerPanel.setBounds(540, 540, 150, 30);
+        treesControlerPanel.setBounds(150, 540, 930, 30);
         treesControlerPanel.setLayout(null);
         treesControlerPanel.setVisible(false);
         treesControlerPanel.setBackground(Color.WHITE);
 
+        backOriginalButton = new JButton("Back To Original Tree");
+        backOriginalButton.setBounds(720, 0, 200, 30);
+        backOriginalButton.setFont(new Font("Ariel", Font.BOLD, 14));
+        backOriginalButton.setFocusable(false);
+        backOriginalButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if(rotated == 1) {
+                    currtree.rotateRectangle();
+                    rotated = 0;
+                }
+                if(printButton.getText().equals("Print Paper"))
+                    drawingPanel.paintTree(tree.getRoot());
+                else if(printButton.getText().equals("Print Tree"))
+                    drawingPanel.paintPaper(tree.getRoot());
+                tree.exportStringFile(dataFile);
+                String text= fileIntoString(dataFile);
+                stringTreeTextField.setText(text);
+                treesControlerPanel.setVisible(false);
+                currtree = tree;
+            }
+        });
+
         prevTreeButton = new JButton("<-");
-        prevTreeButton.setBounds(0, 0, 50, 30);
+        prevTreeButton.setBounds(390, 0, 50, 30);
         prevTreeButton.setFont(new Font("Ariel", Font.BOLD, 16));
         prevTreeButton.setFocusable(false);
         prevTreeButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+                if(rotated == 1) {
+                    currtree.rotateRectangle();
+                    rotated = 0;
+                }
                 indexTree--;
                 treeIndexLabel.setText(Integer.toString(indexTree + 1));
                 currtree = tree.getCombinationsTrees().get(indexTree);
@@ -69,16 +97,20 @@ public class MainFrame extends JFrame implements ActionListener {
         });
 
         treeIndexLabel = new JLabel("1");
-        treeIndexLabel.setBounds(50, 0, 50, 30);
+        treeIndexLabel.setBounds(440, 0, 50, 30);
         treeIndexLabel.setFont(new Font("Ariel", Font.BOLD, 16));
         treeIndexLabel.setHorizontalAlignment(JLabel.CENTER);
 
         nextTreeButton = new JButton("->");
-        nextTreeButton.setBounds(100, 0, 50, 30);
+        nextTreeButton.setBounds(490, 0, 50, 30);
         nextTreeButton.setFont(new Font("Ariel", Font.BOLD, 16));
         nextTreeButton.setFocusable(false);
         nextTreeButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+                if(rotated == 1) {
+                    currtree.rotateRectangle();
+                    rotated = 0;
+                }
                 indexTree++;
                 treeIndexLabel.setText(Integer.toString(indexTree + 1));
                 currtree = tree.getCombinationsTrees().get(indexTree);
@@ -99,6 +131,7 @@ public class MainFrame extends JFrame implements ActionListener {
         treesControlerPanel.add(nextTreeButton);
         treesControlerPanel.add(treeIndexLabel);
         treesControlerPanel.add(prevTreeButton);
+        treesControlerPanel.add(backOriginalButton);
         /**********************************************************************/
         textPanel = new JPanel();
         textPanel.setBounds(150, 570, 930, 170);
@@ -341,6 +374,10 @@ public class MainFrame extends JFrame implements ActionListener {
         if(e.getSource() == rotateButton) {
             if(currtree != null){
                 currtree.rotateRectangle();
+                if(rotated == 0)
+                    rotated = 1;
+                else
+                    rotated = 0;
                 if(printButton.getText().equals("Print Paper"))
                     drawingPanel.paintTree(currtree.getRoot());
                 else if(printButton.getText().equals("Print Tree"))
@@ -393,6 +430,10 @@ public class MainFrame extends JFrame implements ActionListener {
             treesControlerPanel.setVisible(false);
         }
         if(e.getSource() == countPapersButton) {
+            if(rotated == 1) {
+                currtree.rotateRectangle();
+                rotated = 0;
+            }
             indexTree = 0;
             treesControlerPanel.setVisible(true);
             prevTreeButton.setEnabled(false);
