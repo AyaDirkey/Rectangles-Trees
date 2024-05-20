@@ -21,12 +21,15 @@ public class InputPapersDialog extends JDialog implements ActionListener {
             this.setSize(520, 160);
             this.setLocationRelativeTo(null);
             this.getContentPane().setBackground(new Color(0x663399));
+            this.setIconImage(new ImageIcon("icons\\papers_icon.png").getImage());
             this.setResizable(false);
             this.setLayout(null);
+            this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
+            this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);
             papers = "";
             mssgTextArea = new JTextArea("Enter Papers:");
             mssgTextArea.setFont(new Font("Ariel", Font.BOLD, 16));
-            mssgTextArea.setBounds(5, 10, 300, 25);
+            mssgTextArea.setBounds(5, 5, 300, 25);
             mssgTextArea.setForeground(Color.white);
             mssgTextArea.setBackground(new Color(0x663399));
             mssgTextArea.setEditable(false);
@@ -34,10 +37,10 @@ public class InputPapersDialog extends JDialog implements ActionListener {
             stringTreePapersField = new JTextField();
             stringTreePapersField.setBounds(5, 40, 490, 30);
             stringTreePapersField.setFont(new Font("Ariel", Font.BOLD, 16));
-
-            cancelButton = createButton("Cancel", 40);
+            int y_button = 80;
+            cancelButton = createButton("Cancel", 40, y_button);
             cancelButton.addActionListener(this);
-            enterButton = createButton("Enter", 350);
+            enterButton = createButton("Enter", 350, y_button);
             enterButton.addActionListener(this);
             warningLabel = new JLabel();
             warningLabel.setFont(new Font("Ariel", Font.BOLD, 12));
@@ -79,25 +82,30 @@ public class InputPapersDialog extends JDialog implements ActionListener {
     JTextArea mssgTextArea;
     File file, dataFile;
     InputPapersDialog(){
-        this.setTitle("Input Paper");
-        this.setSize(300, 150);
+        this.setTitle("Input Papers");
+        this.setSize(315, 140);
         this.setLocationRelativeTo(null);
         this.getContentPane().setBackground(new Color(0x663399));
+        this.setIconImage(new ImageIcon("icons\\papers_icon.png").getImage());
         this.setResizable(false);
         this.setLayout(null);
+        this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
+        this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);
         dataFile= new File("data.txt");
+
 
         mssgTextArea = new JTextArea("How would you like to input \n your papers?");
         mssgTextArea.setFont(new Font("Ariel", Font.BOLD, 16));
-        mssgTextArea.setBounds(10, 17, 300, 50);
+        mssgTextArea.setBounds(10, 5, 300, 50);
         mssgTextArea.setForeground(Color.white);
         mssgTextArea.setBackground(new Color(0x663399));
         mssgTextArea.setEditable(false);
-        cancelButton = createButton("Cancel", 5);
+        int y_button = 60;
+        cancelButton = createButton("Cancel", 0, y_button);
         cancelButton.addActionListener(this);
-        stringButton = createButton("String", 100);
+        stringButton = createButton("String", 100, y_button);
         stringButton.addActionListener(this);
-        fileButton = createButton("File", 190);
+        fileButton = createButton("File", 200, y_button);
         fileButton.addActionListener(this);
 
         this.add(mssgTextArea);
@@ -107,9 +115,9 @@ public class InputPapersDialog extends JDialog implements ActionListener {
         this.setModal(true);
         this.setVisible(true);
     }
-    public JButton createButton(String name, int x) {
+    public JButton createButton(String name, int x, int y) {
         JButton button = new JButton(name);
-        button.setBounds(x, 80, 100, 30);
+        button.setBounds(x, y, 100, 30);
         button.setFont(new Font("Ariel", Font.BOLD, 16));
         button.setForeground(Color.white);
         button.setBorderPainted(false);

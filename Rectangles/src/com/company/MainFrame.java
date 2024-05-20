@@ -1,6 +1,7 @@
 package com.company;
 
 import javax.swing.*;
+import javax.swing.plaf.metal.MetalLookAndFeel;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
@@ -17,13 +18,16 @@ public class MainFrame extends JFrame implements ActionListener {
     File dataFile;
     int max_num;
     MainFrame(){
+
         this.setTitle("Papers");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setSize(1080, 720);
         this.setLocationRelativeTo(null);
         this.setResizable(false);
         this.setLayout(null);
-
+        this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
+        this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);
+        JDialog.setDefaultLookAndFeelDecorated(true);
         dataFile= new File("data.txt");
 
         Color sideColor = new Color(0x663399);
@@ -70,7 +74,7 @@ public class MainFrame extends JFrame implements ActionListener {
         sideBarPanel = new JPanel();
         sideBarPanel.setBounds(0, 0, 150, 720);
         sideBarPanel.setBackground(sideColor);
-        sideBarPanel.setBorder(BorderFactory.createLineBorder(Color.black));
+        //sideBarPanel.setBorder(BorderFactory.createLineBorder(Color.black));
         sideBarPanel.setLayout(null);
         int y_button = 30;
         int ym_button = 55;
@@ -175,7 +179,7 @@ public class MainFrame extends JFrame implements ActionListener {
         stringTreeTextField.setText(text);
         stringToFilePapers(text);
         max_num = tree.checkerFromFile(dataFile, false);
-        maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is:"  + max_num);
+        maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
         exportButton.setEnabled(true);
         printButton.setEnabled(true);
         rotateButton.setEnabled(true);
