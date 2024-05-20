@@ -215,13 +215,7 @@ public class MainFrame extends JFrame implements ActionListener {
             ExportImportType exporttDialog = new ExportImportType("Export");
             File file = exporttDialog.getChoosenFile();
             if(file != null) {
-                if (!file.exists()) {
-                    try {
-                        file.createNewFile();
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    }
-                }
+
                 if(exporttDialog.getSelectedType().equals("Tree"))
                     tree.exportStringFile(file);
                 else if(exporttDialog.getSelectedType().equals("Paper"))

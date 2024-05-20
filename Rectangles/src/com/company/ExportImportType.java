@@ -6,6 +6,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.io.IOException;
 
 public class ExportImportType extends JDialog implements ActionListener {
     String name;
@@ -81,6 +82,15 @@ public class ExportImportType extends JDialog implements ActionListener {
                 response = fileChooser.showSaveDialog(null);
             if (response == JFileChooser.APPROVE_OPTION) {
                 choosenFile = new File(fileChooser.getSelectedFile().getAbsolutePath());
+                if (!choosenFile.exists()) {
+                    try {
+                        if(choosenFile.getName().lastIndexOf(".") == -1)
+                            choosenFile = new File(choosenFile.getAbsolutePath() + ".txt");
+                        choosenFile.createNewFile();
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    }
+                }
             }
             this.dispose();
         }
