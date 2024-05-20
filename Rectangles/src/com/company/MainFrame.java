@@ -56,7 +56,7 @@ public class MainFrame extends JFrame implements ActionListener {
         stringTreeEnterButton.setFocusable(false);
         stringTreeEnterButton.addActionListener(this);
 
-        maxNumPapersLabel = new JLabel("Maximum Number of Papers Can be Formed Out of These Papers is: ");
+        maxNumPapersLabel = new JLabel("");
         maxNumPapersLabel.setBounds(5, 80, 600, 20);
         maxNumPapersLabel.setFont(new Font("Ariel", Font.BOLD, 16));
 
@@ -173,7 +173,7 @@ public class MainFrame extends JFrame implements ActionListener {
         stringTreeTextField.setText(text);
         stringToFilePapers(text);
         max_num = tree.checkerFromFile(dataFile, false);
-        maxNumPapersLabel.setText(maxNumPapersLabel.getText() + max_num);
+        maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is:"  + max_num);
         exportButton.setEnabled(true);
         printButton.setEnabled(true);
         rotateButton.setEnabled(true);

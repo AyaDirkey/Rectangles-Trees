@@ -51,37 +51,28 @@ public class DrawingPanel extends JPanel {
         if (xParent != -1 && yParent != -1) {
             g2d.drawLine(xParent, yParent + 3, x, y);
         }
-
         g2d.setColor(new Color(0xCEA2FD));
         g2d.fillOval(x - r / 2, y, r, r);
-
         g2d.setColor(Color.BLACK);
         g2d.drawOval(x - r / 2, y, r, r);
         g2d.setFont(new Font("Consolas", Font.BOLD, 30));
         String name = node.getName();
         Rectangle2D bounds = g2d.getFontMetrics().getStringBounds(name, g2d);
-
         int fy = y + r / 2 + (int) g2d.getFontMetrics().charWidth('a') / 2;
         int fx = x - (int) bounds.getWidth() / 2;
         g2d.drawString(name, fx, fy);
-
-
         xParent = x;
         yParent = y + r;
         w = w / 2;
         y = y + r;
         x = w / 2;
         int my = 50;
-
         if (node.getLeftChild() != null) {
             paintTreeUtil(node.getLeftChild(), x0, x + x0, y + my, w, xParent, yParent, g2d);
             x0 += w;
         }
-
         if (node.getRightChild() != null) {
             paintTreeUtil(node.getRightChild(), x0, x + x0, y + my, w, xParent, yParent, g2d);
-            x0 += w;
-
         }
     }
     public void paintPaperUtil(Node node, int x, int y, Graphics2D g2d){
