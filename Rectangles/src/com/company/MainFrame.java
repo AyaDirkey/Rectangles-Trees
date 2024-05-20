@@ -10,7 +10,7 @@ public class MainFrame extends JFrame implements ActionListener {
     JPanel textPanel, sideBarPanel;
     JTextField stringTreeTextField;
     JLabel stringTreeLabel, maxNumPapersLabel;
-    JButton importButton, exportButton, printButton, checkAddPapersButton, countPapersButton, rotateButton, aboutButton;
+    JButton importButton, exportButton, printButton, checkAddPapersButton, countPapersButton, rotateButton, deleteButton, aboutButton;
     JButton stringTreeEnterButton, stringTreeimportButton;
     ImageIcon printPaperIcon, printTreeIcon;
     Tree tree;
@@ -88,8 +88,9 @@ public class MainFrame extends JFrame implements ActionListener {
         checkAddPapersButton = createSideButton("Add Papers", y_button + 4*ym_button, new ImageIcon("icons\\add_icon.png"));
         countPapersButton = createSideButton("Print Papers", y_button + 5*ym_button, new ImageIcon("icons\\papers_icon.png"));
         countPapersButton.setEnabled(false);
-        ImageIcon aboutIcon = new ImageIcon("icons\\about_icon.png");
-        aboutButton = createSideButton("About", 650, aboutIcon);
+        deleteButton = createSideButton("Delete Paper", y_button + 6*ym_button, new ImageIcon("icons\\delete_icon.png"));
+        deleteButton.setEnabled(false);
+        aboutButton = createSideButton("About", 650, new ImageIcon("icons\\about_icon.png"));
 
         sideBarPanel.add(importButton);
         sideBarPanel.add(exportButton);
@@ -97,6 +98,7 @@ public class MainFrame extends JFrame implements ActionListener {
         sideBarPanel.add(aboutButton);
         sideBarPanel.add(rotateButton);
         sideBarPanel.add(checkAddPapersButton);
+        sideBarPanel.add(deleteButton);
         sideBarPanel.add(countPapersButton);
         /*******************************************/
         this.add(textPanel);
@@ -178,6 +180,7 @@ public class MainFrame extends JFrame implements ActionListener {
         printButton.setEnabled(true);
         rotateButton.setEnabled(true);
         countPapersButton.setEnabled(true);
+        deleteButton.setEnabled(true);
     }
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -298,7 +301,17 @@ public class MainFrame extends JFrame implements ActionListener {
                 }
             }
         }
-        if(e.getSource() == countPapersButton) {
+        if(e.getSource() == deleteButton) {
+            this.tree = null;
+            drawingPanel.paintTree(null);
+            drawingPanel.paintPaper(null);
+            stringTreeTextField.setText("");
+            maxNumPapersLabel.setText("");
+            exportButton.setEnabled(false);
+            printButton.setEnabled(false);
+            rotateButton.setEnabled(false);
+            countPapersButton.setEnabled(false);
+            deleteButton.setEnabled(false);
         }
         if(e.getSource() == aboutButton){
             new About();
