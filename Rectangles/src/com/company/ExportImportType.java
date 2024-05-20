@@ -27,8 +27,8 @@ public class ExportImportType extends JDialog implements ActionListener {
             this.setIconImage(new ImageIcon("icons\\import_icon.png").getImage());
         this.setResizable(false);
         this.setLayout(null);
-        this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
-        this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);
+        /*this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
+        this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);*/
         mssgLabel = new JLabel(name + " as:");
         mssgLabel.setFont(new Font("Ariel", Font.BOLD, 16));
         mssgLabel.setBounds(10, 5, 200, 25);

@@ -26,8 +26,8 @@ public class InputPapersDialog extends JDialog implements ActionListener {
             this.setIconImage(new ImageIcon("icons\\papers_icon.png").getImage());
             this.setResizable(false);
             this.setLayout(null);
-            this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
-            this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);
+            /*this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
+            this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);*/
             papers = "";
             mssgTextArea = new JTextArea("Enter Papers:");
             mssgTextArea.setFont(new Font("Ariel", Font.BOLD, 16));
@@ -91,8 +91,8 @@ public class InputPapersDialog extends JDialog implements ActionListener {
         this.setIconImage(new ImageIcon("icons\\papers_icon.png").getImage());
         this.setResizable(false);
         this.setLayout(null);
-        this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
-        this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);
+        /*this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
+        this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);*/
         dataFile= new File("data.txt");
 
 

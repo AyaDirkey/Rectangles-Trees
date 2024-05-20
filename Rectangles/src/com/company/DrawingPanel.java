@@ -3,24 +3,23 @@ package com.company;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
 
 public class DrawingPanel extends JPanel {
     Node root;
-    String printType;
+    int printType;
     static int r = 50;
     static int mul = 7;
-    DrawingPanel (){
-        this.setPreferredSize(new Dimension(930,600));
-    }
+    DrawingPanel (){this.setPreferredSize(new Dimension(930, 520));}
 
     public void paintTree(Node root){
         this.root = root;
-        this.printType = "tree";
+        this.printType = 0;
         repaint();
     }
     public void paintPaper(Node root){
         this.root = root;
-        this.printType = "paper";
+        this.printType = 1;
         repaint();
     }
 
@@ -34,13 +33,13 @@ public class DrawingPanel extends JPanel {
         g2d.fillRect(0, 0 , getWidth(), getHeight());
         g2d.setColor(Color.BLACK);
 
-        if(this.root != null && this.printType.equals("tree")) {
+        if(this.root != null && this.printType == 0) {
             int w = getWidth();
             int x = w/2;
             int y = 20;
             paintTreeUtil(this.root, 0, x, y, w, -1, -1, g2d);
         }
-        else if(this.root != null && this.printType.equals("paper")) {
+        else if(this.root != null && this.printType == 1) {
             //calculate_width_height(this.root);
             int x = this.getWidth()/2 - this.root.getWidth()*mul/2;
             int y = this.getHeight()/2 - this.root.getHeight()*mul/2;

@@ -16,10 +16,13 @@ public class MainFrame extends JFrame implements ActionListener {
     JLabel stringTreeLabel, maxNumPapersLabel;
     JButton importButton, exportButton, printButton, checkAddPapersButton, countPapersButton, rotateButton, deleteButton, aboutButton;
     JButton stringTreeEnterButton, stringTreeimportButton;
+    JPanel treesControlerPanel;
+    JButton nextTreeButton, prevTreeButton;
+    JLabel treeIndexLabel;
     ImageIcon printPaperIcon, printTreeIcon;
-    Tree tree;
+    Tree tree, currtree;
     File dataFile;
-    int max_num;
+    int max_num, indexTree;
     MainFrame(){
 
         this.setTitle("Papers");
@@ -28,13 +31,74 @@ public class MainFrame extends JFrame implements ActionListener {
         this.setLocationRelativeTo(null);
         this.setResizable(false);
         this.setLayout(null);
-        this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
-        this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);
+        this.getContentPane().setBackground(Color.white);
+        /*this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
+        this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);*/
         dataFile= new File("data.txt");
         Color sideColor = new Color(0x663399);
         drawingPanel = new DrawingPanel();
-        drawingPanel.setBounds(150, 0, 930, 570);
+        drawingPanel.setBounds(150, 0, 930, 540);
+        /**********************************************************************/
+        treesControlerPanel = new JPanel();
+        treesControlerPanel.setBounds(540, 540, 150, 30);
+        treesControlerPanel.setLayout(null);
+        treesControlerPanel.setVisible(false);
 
+        prevTreeButton = new JButton("<-");
+        prevTreeButton.setBounds(0, 0, 50, 30);
+        prevTreeButton.setFont(new Font("Ariel", Font.BOLD, 16));
+        prevTreeButton.setFocusable(false);
+        prevTreeButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                indexTree--;
+                treeIndexLabel.setText(Integer.toString(indexTree + 1));
+                currtree = tree.getCombinationsTrees().get(indexTree);
+                if(printButton.getText().equals("Print Paper"))
+                    drawingPanel.paintTree(currtree.getRoot());
+                else if(printButton.getText().equals("Print Tree"))
+                    drawingPanel.paintPaper(currtree.getRoot());
+                tree.getCombinationsTrees().get(indexTree).exportStringFile(dataFile);
+                String text= fileIntoString(dataFile);
+                stringTreeTextField.setText(text);
+                if(indexTree == 0){
+                    prevTreeButton.setEnabled(false);
+                }
+                nextTreeButton.setEnabled(true);
+            }
+        });
+
+        treeIndexLabel = new JLabel("1");
+        treeIndexLabel.setBounds(50, 0, 50, 30);
+        treeIndexLabel.setFont(new Font("Ariel", Font.BOLD, 16));
+        treeIndexLabel.setHorizontalAlignment(JLabel.CENTER);
+
+        nextTreeButton = new JButton("->");
+        nextTreeButton.setBounds(100, 0, 50, 30);
+        nextTreeButton.setFont(new Font("Ariel", Font.BOLD, 16));
+        nextTreeButton.setFocusable(false);
+        nextTreeButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                indexTree++;
+                treeIndexLabel.setText(Integer.toString(indexTree + 1));
+                currtree = tree.getCombinationsTrees().get(indexTree);
+                if(printButton.getText().equals("Print Paper"))
+                    drawingPanel.paintTree(currtree.getRoot());
+                else if(printButton.getText().equals("Print Tree"))
+                    drawingPanel.paintPaper(currtree.getRoot());
+                tree.getCombinationsTrees().get(indexTree).exportStringFile(dataFile);
+                String text= fileIntoString(dataFile);
+                stringTreeTextField.setText(text);
+                if(indexTree == max_num - 1){
+                    nextTreeButton.setEnabled(false);
+                }
+                prevTreeButton.setEnabled(true);
+            }
+        });
+
+        treesControlerPanel.add(nextTreeButton);
+        treesControlerPanel.add(treeIndexLabel);
+        treesControlerPanel.add(prevTreeButton);
+        /**********************************************************************/
         textPanel = new JPanel();
         textPanel.setBounds(150, 570, 930, 170);
         textPanel.setBackground(new Color(0xCEA2FD));
@@ -105,9 +169,11 @@ public class MainFrame extends JFrame implements ActionListener {
         sideBarPanel.add(deleteButton);
         sideBarPanel.add(countPapersButton);
         /*******************************************/
+
         this.add(textPanel);
         this.add(sideBarPanel);
         this.add(drawingPanel);
+        this.add(treesControlerPanel);
         this.setVisible(true);
     }
     public JButton createSideButton(String name, int y, ImageIcon icon){
@@ -185,6 +251,7 @@ public class MainFrame extends JFrame implements ActionListener {
         rotateButton.setEnabled(true);
         countPapersButton.setEnabled(true);
         deleteButton.setEnabled(true);
+        currtree = tree;
     }
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -192,6 +259,7 @@ public class MainFrame extends JFrame implements ActionListener {
             ExportImportType importDialog = new ExportImportType("Import");
             File file = importDialog.getChoosenFile();
             if(file != null) {
+                treesControlerPanel.setVisible(false);
                 tree = new Tree();
                 if(importDialog.getSelectedType().equals("Tree"))
                     try {
@@ -219,11 +287,10 @@ public class MainFrame extends JFrame implements ActionListener {
             ExportImportType exporttDialog = new ExportImportType("Export");
             File file = exporttDialog.getChoosenFile();
             if(file != null) {
-
                 if(exporttDialog.getSelectedType().equals("Tree"))
-                    tree.exportStringFile(file);
+                    currtree.exportStringFile(file);
                 else if(exporttDialog.getSelectedType().equals("Paper"))
-                    tree.exportPaper(file);
+                    currtree.exportPaper(file);
             }
         }
         if(e.getSource() == printButton) {
@@ -254,6 +321,7 @@ public class MainFrame extends JFrame implements ActionListener {
             catch(Exception E){
                 JOptionPane.showMessageDialog(null, "WRONG TREE ENTERED!!! Make sure to Enter a correct expression..", "Warning", JOptionPane.WARNING_MESSAGE);
             }
+            treesControlerPanel.setVisible(false);
             stringTreeTextField.setEditable(false);
             stringTreeEnterButton.setEnabled(false);
 
@@ -295,6 +363,7 @@ public class MainFrame extends JFrame implements ActionListener {
                         printButton.setText("Print Paper");
                         printButton.setIcon(printPaperIcon);
                     }
+                    treesControlerPanel.setVisible(false);
                     afterPaintingProcedures();
                 }
             }
@@ -310,7 +379,24 @@ public class MainFrame extends JFrame implements ActionListener {
             rotateButton.setEnabled(false);
             countPapersButton.setEnabled(false);
             deleteButton.setEnabled(false);
+            treesControlerPanel.setVisible(false);
         }
+        if(e.getSource() == countPapersButton) {
+            indexTree = 0;
+            treesControlerPanel.setVisible(true);
+            prevTreeButton.setEnabled(false);
+            if(max_num > 0) {
+                currtree = tree.getCombinationsTrees().get(0);
+                if(printButton.getText().equals("Print Paper"))
+                    drawingPanel.paintTree(currtree.getRoot());
+                else if(printButton.getText().equals("Print Tree"))
+                    drawingPanel.paintPaper(currtree.getRoot());
+                tree.getCombinationsTrees().get(indexTree).exportStringFile(dataFile);
+                String text= fileIntoString(dataFile);
+                stringTreeTextField.setText(text);
+            }
+        }
+
         if(e.getSource() == aboutButton){
             new About();
         }
