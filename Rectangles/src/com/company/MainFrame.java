@@ -1,28 +1,27 @@
 package com.company;
 
 import javax.swing.*;
-import javax.swing.border.Border;
-import javax.swing.border.LineBorder;
-import javax.swing.border.TitledBorder;
-import javax.swing.plaf.metal.MetalLookAndFeel;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
+import java.util.concurrent.TimeUnit;
 
 public class MainFrame extends JFrame implements ActionListener {
     DrawingPanel drawingPanel;
     JPanel textPanel, sideBarPanel;
     JTextField stringTreeTextField;
     JLabel stringTreeLabel, maxNumPapersLabel;
-    JButton importButton, exportButton, printButton, checkAddPapersButton, countPapersButton, rotateButton, deleteButton, aboutButton;
+    JButton importButton, exportButton, printButton, addPapersButton, countPapersButton, rotateButton, deleteButton, aboutButton;
     JButton stringTreeEnterButton, stringTreeimportButton;
     JPanel treesControlerPanel;
     JButton nextTreeButton, prevTreeButton, backOriginalButton;
     JLabel treeIndexLabel;
+    JLabel elapsedTimeLabel;
     ImageIcon printPaperIcon, printTreeIcon;
     Tree tree, currtree;
     File dataFile;
     int max_num, indexTree, rotated;
+    String elapsedTimeString;
     MainFrame(){
 
         this.setTitle("Papers");
@@ -39,15 +38,21 @@ public class MainFrame extends JFrame implements ActionListener {
         Color sideColor = new Color(0x663399);
         drawingPanel = new DrawingPanel();
         drawingPanel.setBounds(150, 0, 930, 540);
+
+        elapsedTimeLabel = new JLabel();
+        elapsedTimeLabel.setBounds(150, 540, 100, 30);
+        elapsedTimeLabel.setFont(new Font("Ariel", Font.BOLD, 16));
+        elapsedTimeLabel.setIcon(new ImageIcon("icons\\hour_glass_icon.png"));
+        elapsedTimeLabel.setVisible(false);
         /**********************************************************************/
         treesControlerPanel = new JPanel();
-        treesControlerPanel.setBounds(150, 540, 930, 30);
+        treesControlerPanel.setBounds(250, 540, 930, 30);
         treesControlerPanel.setLayout(null);
         treesControlerPanel.setVisible(false);
         treesControlerPanel.setBackground(Color.WHITE);
 
         backOriginalButton = new JButton("Back To Original Tree");
-        backOriginalButton.setBounds(720, 0, 200, 30);
+        backOriginalButton.setBounds(620, 0, 200, 30);
         backOriginalButton.setFont(new Font("Ariel", Font.BOLD, 14));
         backOriginalButton.setFocusable(false);
         backOriginalButton.addActionListener(new ActionListener() {
@@ -70,7 +75,7 @@ public class MainFrame extends JFrame implements ActionListener {
         });
 
         prevTreeButton = new JButton("<-");
-        prevTreeButton.setBounds(390, 0, 50, 30);
+        prevTreeButton.setBounds(290, 0, 50, 30);
         prevTreeButton.setFont(new Font("Ariel", Font.BOLD, 16));
         prevTreeButton.setFocusable(false);
         prevTreeButton.addActionListener(new ActionListener() {
@@ -97,12 +102,12 @@ public class MainFrame extends JFrame implements ActionListener {
         });
 
         treeIndexLabel = new JLabel("1");
-        treeIndexLabel.setBounds(440, 0, 50, 30);
+        treeIndexLabel.setBounds(340, 0, 50, 30);
         treeIndexLabel.setFont(new Font("Ariel", Font.BOLD, 16));
         treeIndexLabel.setHorizontalAlignment(JLabel.CENTER);
 
         nextTreeButton = new JButton("->");
-        nextTreeButton.setBounds(490, 0, 50, 30);
+        nextTreeButton.setBounds(390, 0, 50, 30);
         nextTreeButton.setFont(new Font("Ariel", Font.BOLD, 16));
         nextTreeButton.setFocusable(false);
         nextTreeButton.addActionListener(new ActionListener() {
@@ -132,6 +137,7 @@ public class MainFrame extends JFrame implements ActionListener {
         treesControlerPanel.add(treeIndexLabel);
         treesControlerPanel.add(prevTreeButton);
         treesControlerPanel.add(backOriginalButton);
+
         /**********************************************************************/
         textPanel = new JPanel();
         textPanel.setBounds(150, 570, 930, 170);
@@ -187,7 +193,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
         rotateButton =  createSideButton("Rotate", y_button + 3*ym_button, new ImageIcon("icons\\rotate_icon.png"));
         rotateButton.setEnabled(false);
-        checkAddPapersButton = createSideButton("Add Papers", y_button + 4*ym_button, new ImageIcon("icons\\add_icon.png"));
+        addPapersButton = createSideButton("Add Papers", y_button + 4*ym_button, new ImageIcon("icons\\add_icon.png"));
         countPapersButton = createSideButton("Print Papers", y_button + 5*ym_button, new ImageIcon("icons\\papers_icon.png"));
         countPapersButton.setEnabled(false);
         deleteButton = createSideButton("Delete Paper", y_button + 6*ym_button, new ImageIcon("icons\\delete_icon.png"));
@@ -199,11 +205,11 @@ public class MainFrame extends JFrame implements ActionListener {
         sideBarPanel.add(printButton);
         sideBarPanel.add(aboutButton);
         sideBarPanel.add(rotateButton);
-        sideBarPanel.add(checkAddPapersButton);
+        sideBarPanel.add(addPapersButton);
         sideBarPanel.add(deleteButton);
         sideBarPanel.add(countPapersButton);
         /*******************************************/
-
+        this.add(elapsedTimeLabel);
         this.add(textPanel);
         this.add(sideBarPanel);
         this.add(drawingPanel);
@@ -285,6 +291,16 @@ public class MainFrame extends JFrame implements ActionListener {
         deleteButton.setEnabled(true);
 
     }
+    public void countElapsedTime (long elapsedTime){
+        int mins, seconds, milis;
+        milis = (int) elapsedTime%1000;
+        seconds = (int) elapsedTime/1000;
+        mins = (int) seconds/60;
+        seconds = (int) seconds%60;
+        elapsedTimeString = Integer.toString(mins) + ":" + Integer.toString(seconds) + ":" +Integer.toString(milis);
+        elapsedTimeLabel.setVisible(true);
+        elapsedTimeLabel.setText(elapsedTimeString);
+    }
     @Override
     public void actionPerformed(ActionEvent e) {
         if(e.getSource() == importButton) {
@@ -296,12 +312,14 @@ public class MainFrame extends JFrame implements ActionListener {
                     try {
                         tree.importStringFile(file);
                     }catch (Exception ex){
+                        deleteTree();
                         JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a tree file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
                 else if(importDialog.getSelectedType().equals("Paper"))
                     try {
                         tree.importPaper(file);
                     }catch (Exception ex){
+                        deleteTree();
                         JOptionPane.showMessageDialog(null, "WRONG FILE ENTERED!!! Make sure to enter a paper file.", "Warning", JOptionPane.WARNING_MESSAGE);
                     }
 
@@ -312,6 +330,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
                 treesControlerPanel.setVisible(false);
                 afterPaintingProcedures(tree);
+                elapsedTimeLabel.setVisible(false);
                 /*max_num = tree.checkerFromFile(dataFile, false);
                 maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);*/
                 currtree = tree;
@@ -385,17 +404,26 @@ public class MainFrame extends JFrame implements ActionListener {
                 afterPaintingProcedures(currtree);
             }
         }
-        if(e.getSource() == checkAddPapersButton) {
+        if(e.getSource() == addPapersButton) {
             InputPapersDialog inputPapersDialog= new InputPapersDialog();
             File file = inputPapersDialog.getFile();
             if(file != null){
                 tree = new Tree();
+                this.getRootPane().setCursor(new Cursor(WAIT_CURSOR));
+                long startTime = System.currentTimeMillis();
                 int isbuilt = tree.checkerFromFile(file, true);
-                if (isbuilt == -1)
+                long stopTime = System.currentTimeMillis();
+                this.getRootPane().setCursor(new Cursor(DEFAULT_CURSOR));
+                long elapsedTime = stopTime - startTime;
+                countElapsedTime(elapsedTime);
+                if (isbuilt == -1) {
+                    deleteTree();
                     JOptionPane.showMessageDialog(null, "WRONG TREE ENTERED!!! Make sure to Enter a correct expression..", "Warning", JOptionPane.WARNING_MESSAGE);
-                else if (isbuilt == 0)
+                }
+                else if (isbuilt == 0) {
+                    deleteTree();
                     JOptionPane.showMessageDialog(null, "Sorry, Papers Can't Be Organized to Form One Paper", "information", JOptionPane.INFORMATION_MESSAGE);
-
+                }
                 else {
                     if (printButton.getText().equals("Print Paper")) {
                         drawingPanel.paintPaper(tree.getRoot());
@@ -415,22 +443,14 @@ public class MainFrame extends JFrame implements ActionListener {
                 }
             }
         }
-        if(e.getSource() == deleteButton) {
-            this.tree = null;
-            this.currtree = null;
-            drawingPanel.paintTree(null);
-            drawingPanel.paintPaper(null);
-            stringTreeTextField.setText("");
-            maxNumPapersLabel.setText("");
-            exportButton.setEnabled(false);
-            printButton.setEnabled(false);
-            rotateButton.setEnabled(false);
-            countPapersButton.setEnabled(false);
-            deleteButton.setEnabled(false);
-            treesControlerPanel.setVisible(false);
-        }
         if(e.getSource() == countPapersButton) {
+            this.getRootPane().setCursor(new Cursor(WAIT_CURSOR));
+            long startTime = System.currentTimeMillis();
             max_num = tree.checkerFromFile(dataFile, false);
+            long stopTime = System.currentTimeMillis();
+            this.getRootPane().setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+            long elapsedTime = stopTime - startTime;
+            countElapsedTime(elapsedTime);
             maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
             if(rotated == 1) {
                 currtree.rotateRectangle();
@@ -451,10 +471,26 @@ public class MainFrame extends JFrame implements ActionListener {
                 stringTreeTextField.setText(text);
             }
         }
-
+        if(e.getSource() == deleteButton)
+            deleteTree();
         if(e.getSource() == aboutButton){
             new About();
         }
 
+    }
+    public void deleteTree(){
+        this.tree = null;
+        this.currtree = null;
+        drawingPanel.paintTree(null);
+        drawingPanel.paintPaper(null);
+        stringTreeTextField.setText("");
+        maxNumPapersLabel.setText("");
+        exportButton.setEnabled(false);
+        printButton.setEnabled(false);
+        rotateButton.setEnabled(false);
+        countPapersButton.setEnabled(false);
+        deleteButton.setEnabled(false);
+        treesControlerPanel.setVisible(false);
+        elapsedTimeLabel.setVisible(false);
     }
 }
