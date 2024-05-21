@@ -471,8 +471,10 @@ public class MainFrame extends JFrame implements ActionListener {
                 stringTreeTextField.setText(text);
             }
         }
-        if(e.getSource() == deleteButton)
+        if(e.getSource() == deleteButton) {
             deleteTree();
+            elapsedTimeLabel.setVisible(false);
+        }
         if(e.getSource() == aboutButton){
             new About();
         }
@@ -491,6 +493,5 @@ public class MainFrame extends JFrame implements ActionListener {
         countPapersButton.setEnabled(false);
         deleteButton.setEnabled(false);
         treesControlerPanel.setVisible(false);
-        elapsedTimeLabel.setVisible(false);
     }
 }
