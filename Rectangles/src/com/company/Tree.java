@@ -2,19 +2,23 @@ package com.company;
 
 import java.io.*;
 import java.util.*;
+
+import static java.lang.Math.sqrt;
+
 public class Tree {
     private Node root;
     private HashSet<String>DP;
     private Stack<TupleIIB>memo;
     private int totalNumber;
     private ArrayList<Tree> combinationsTrees;
-
+    private ArrayList<Integer> possibleLengths;
     public Tree() {
         this.root=null;
         this.DP=new HashSet<>();
         this.memo=new Stack<>();
         this.totalNumber=0;
         this.combinationsTrees=new ArrayList<>();
+        this.possibleLengths=new ArrayList<>();
     }
 
     public Tree(Node root){
@@ -329,10 +333,51 @@ public class Tree {
             throw e;
         }
     }
-
+    public void buildPossibilities(ArrayList<Node> nodes){
+        int totalArea=0;
+        this.possibleLengths.clear();
+        for(Node x:nodes){
+            totalArea+=x.getHeight()*x.getWidth();
+        }
+        for(int i=1;i<=sqrt(totalArea);i++){
+            if(totalArea%i==0){
+                this.possibleLengths.add(i);
+                if(i!=totalArea/i)this.possibleLengths.add(totalArea/i);
+            }
+        }
+        Collections.sort(this.possibleLengths);
+    }
+    public int lowerBound(ArrayList<Integer>lengths,int value){
+        int l=0;
+        int r=lengths.size()-1;
+        int ret=value;
+        while(l<=r){
+            int mid;
+            mid=l+r;
+            mid/=2;
+            if(lengths.get(mid)>=value){
+                ret=lengths.get(mid);
+                r=mid-1;
+            }else{
+                l=mid+1;
+            }
+        }
+        return ret;
+    }
     public boolean checkPerfectPacking(ArrayList<Node> currentNodes){
         if(currentNodes.isEmpty())return false;
         if(currentNodes.size()==1)return true;
+        int maxWidth,maxHeight;
+        int totalArea=0;
+        maxWidth=maxHeight=0;
+        for(Node x:currentNodes){
+            maxWidth=Math.max(maxWidth,x.getWidth());
+            maxHeight=Math.max(maxHeight,x.getHeight());
+            totalArea+=x.getHeight()*x.getWidth();
+        }
+        maxWidth=lowerBound(this.possibleLengths,maxWidth);
+        maxHeight=lowerBound(this.possibleLengths,maxHeight);
+        if(maxWidth*maxHeight>totalArea)return false;
         Collections.sort(currentNodes,new NodeComparator());
         String name="";
         for(int i=0;i<currentNodes.size();i++){
@@ -413,6 +458,7 @@ public class Tree {
         if(index==allNodes.size()){
             this.DP.clear();
             this.memo.clear();
+            this.buildPossibilities(tempNodes);
             if(this.checkPerfectPacking(new ArrayList<>(tempNodes))){
                 this.totalNumber++;
                 ArrayList<Node>tt=new ArrayList<>(tempNodes);
@@ -436,6 +482,7 @@ public class Tree {
         }
         this.DP.clear();
         this.memo.clear();
+        this.buildPossibilities(nodes);
         if(this.checkPerfectPacking(nodes)){
             this.root=this.buildFromStack(nodes);
             return 1;
