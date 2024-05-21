@@ -13,7 +13,7 @@ import java.util.ArrayList;
 public class InputPapersDialog extends JDialog implements ActionListener {
 
     public class EnterString extends JDialog implements ActionListener{
-        JTextArea mssgTextArea;
+        JTextArea mssgTextArea, noteMssgTestArea;
         JTextField stringTreePapersField;
         JButton enterButton, cancelButton;
         JLabel warningLabel;
@@ -31,13 +31,20 @@ public class InputPapersDialog extends JDialog implements ActionListener {
             papers = "";
             mssgTextArea = new JTextArea("Enter Papers:");
             mssgTextArea.setFont(new Font("Ariel", Font.BOLD, 16));
-            mssgTextArea.setBounds(5, 5, 300, 25);
+            mssgTextArea.setBounds(5, 5, 150, 25);
             mssgTextArea.setForeground(Color.white);
             mssgTextArea.setBackground(new Color(0x663399));
             mssgTextArea.setEditable(false);
 
+            noteMssgTestArea = new JTextArea("Note: Papers are separated by space, Make sure not to add any extra spaces.");
+            noteMssgTestArea.setFont(new Font("Ariel", Font.BOLD, 10));
+            noteMssgTestArea.setBounds(5, 30, 400, 25);
+            noteMssgTestArea.setForeground(Color.white);
+            noteMssgTestArea.setBackground(new Color(0x663399));
+            noteMssgTestArea.setEditable(false);
+
             stringTreePapersField = new JTextField();
-            stringTreePapersField.setBounds(5, 40, 490, 30);
+            stringTreePapersField.setBounds(5, 45, 490, 30);
             stringTreePapersField.setFont(new Font("Ariel", Font.BOLD, 16));
             int y_button = 80;
             cancelButton = createButton("Cancel", 40, y_button);
@@ -50,6 +57,7 @@ public class InputPapersDialog extends JDialog implements ActionListener {
             warningLabel.setForeground(Color.red);
 
             this.add(mssgTextArea);
+            this.add(noteMssgTestArea);
             this.add(stringTreePapersField);
             this.add(cancelButton);
             this.add(enterButton);

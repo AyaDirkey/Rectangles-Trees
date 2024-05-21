@@ -195,7 +195,7 @@ public class MainFrame extends JFrame implements ActionListener {
         rotateButton.setEnabled(false);
         addPapersButton = createSideButton("Add Papers", y_button + 4*ym_button, new ImageIcon("icons\\add_icon.png"));
         countPapersButton = createSideButton("Print Papers", y_button + 5*ym_button, new ImageIcon("icons\\papers_icon.png"));
-        countPapersButton.setEnabled(false);
+        //countPapersButton.setEnabled(false);
         deleteButton = createSideButton("Delete Paper", y_button + 6*ym_button, new ImageIcon("icons\\delete_icon.png"));
         deleteButton.setEnabled(false);
         aboutButton = createSideButton("About", 650, new ImageIcon("icons\\about_icon.png"));
@@ -287,7 +287,7 @@ public class MainFrame extends JFrame implements ActionListener {
         exportButton.setEnabled(true);
         printButton.setEnabled(true);
         rotateButton.setEnabled(true);
-        countPapersButton.setEnabled(true);
+        //countPapersButton.setEnabled(true);
         deleteButton.setEnabled(true);
 
     }
@@ -444,13 +444,37 @@ public class MainFrame extends JFrame implements ActionListener {
             }
         }
         if(e.getSource() == countPapersButton) {
-            this.getRootPane().setCursor(new Cursor(WAIT_CURSOR));
-            long startTime = System.currentTimeMillis();
-            max_num = tree.checkerFromFile(dataFile, false);
-            long stopTime = System.currentTimeMillis();
-            this.getRootPane().setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
-            long elapsedTime = stopTime - startTime;
-            countElapsedTime(elapsedTime);
+            if(tree == null || (tree != null && tree.getRoot() == null )){
+                InputPapersDialog inputPapersDialog= new InputPapersDialog();
+                File file = inputPapersDialog.getFile();
+                if(file != null)
+                    tree = new Tree();
+                this.getRootPane().setCursor(new Cursor(WAIT_CURSOR));
+                long startTime = System.currentTimeMillis();
+                max_num = tree.checkerFromFile(file, false);
+                long stopTime = System.currentTimeMillis();
+                this.getRootPane().setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+                long elapsedTime = stopTime - startTime;
+                countElapsedTime(elapsedTime);
+                backOriginalButton.setEnabled(false);
+                exportButton.setEnabled(true);
+                printButton.setEnabled(true);
+                rotateButton.setEnabled(true);
+                deleteButton.setEnabled(true);
+            }
+            else {
+                tree.exportStringFile(dataFile);
+                String text= fileIntoString(dataFile);
+                stringToFilePapers(text);
+                this.getRootPane().setCursor(new Cursor(WAIT_CURSOR));
+                long startTime = System.currentTimeMillis();
+                max_num = tree.checkerFromFile(dataFile, false);
+                long stopTime = System.currentTimeMillis();
+                this.getRootPane().setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+                long elapsedTime = stopTime - startTime;
+                countElapsedTime(elapsedTime);
+                backOriginalButton.setEnabled(true);
+            }
             maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);
             if(rotated == 1) {
                 currtree.rotateRectangle();
@@ -459,6 +483,10 @@ public class MainFrame extends JFrame implements ActionListener {
             indexTree = 0;
             treesControlerPanel.setVisible(true);
             prevTreeButton.setEnabled(false);
+            if(indexTree != tree.getCombinationsTrees().size() - 1)
+                nextTreeButton.setEnabled(true);
+            else
+                nextTreeButton.setEnabled(false);
             treeIndexLabel.setText(Integer.toString(indexTree + 1));
             if(max_num > 0) {
                 currtree = tree.getCombinationsTrees().get(0);
@@ -490,7 +518,7 @@ public class MainFrame extends JFrame implements ActionListener {
         exportButton.setEnabled(false);
         printButton.setEnabled(false);
         rotateButton.setEnabled(false);
-        countPapersButton.setEnabled(false);
+        //countPapersButton.setEnabled(false);
         deleteButton.setEnabled(false);
         treesControlerPanel.setVisible(false);
     }
