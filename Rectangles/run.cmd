@@ -1,0 +1,1 @@
+java -classpath out\production\Rectangles\ com.company.Main
