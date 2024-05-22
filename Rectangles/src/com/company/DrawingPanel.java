@@ -40,7 +40,10 @@ public class DrawingPanel extends JPanel {
             paintTreeUtil(this.root, 0, x, y, w, -1, -1, g2d);
         }
         else if(this.root != null && this.printType == 1) {
-            //calculate_width_height(this.root);
+            if(this.root.getWidth() > this.root.getHeight())
+                mul = (int) (this.getWidth()/(this.root.getWidth()*1.5));
+            else
+                mul = this.getHeight()/this.root.getHeight();
             int x = this.getWidth()/2 - this.root.getWidth()*mul/2;
             int y = this.getHeight()/2 - this.root.getHeight()*mul/2;
             paintPaperUtil(this.root, x, y, g2d);
@@ -80,6 +83,7 @@ public class DrawingPanel extends JPanel {
             g2d.fillRect(x, y, node.getWidth()*mul,node.getHeight()*mul);
             g2d.setColor(Color.BLACK);
             g2d.drawRect(x, y, node.getWidth()*mul,node.getHeight()*mul);
+
             g2d.setFont(new Font("Consolas", Font.BOLD, 40));
             String name = node.getName();
             Rectangle2D bounds = g2d.getFontMetrics().getStringBounds(name, g2d);
