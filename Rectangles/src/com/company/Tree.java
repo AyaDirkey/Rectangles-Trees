@@ -46,7 +46,7 @@ public class Tree {
         return text.split(allSeparators);
     }
 
-    public Node buildFromString(String need,Node current){
+    public Node buildFromString(String need,Node current) throws Exception{
         if(need==null)return null;
         if(need.charAt(0)!='('){
             int x=0;
@@ -75,11 +75,12 @@ public class Tree {
             if(current.getName().equals("|")){
                 current.setWidth(current.getLeftChild().getWidth() + current.getRightChild().getWidth());
                 current.setHeight(current.getLeftChild().getHeight());
+                if(current.getLeftChild().getHeight()!=current.getRightChild().getHeight())throw new Exception();
             }
             else if(current.getName().equals("-")) {
                 current.setWidth(current.getLeftChild().getWidth());
                 current.setHeight(current.getLeftChild().getHeight() + current.getRightChild().getHeight());
-
+                if(current.getLeftChild().getWidth()!=current.getRightChild().getWidth())throw new Exception();
             }
             return current;
         }
@@ -109,13 +110,22 @@ public class Tree {
         return current;
     }
 
-    public void buildFromPaper(String[] all,int in){
+    public void buildFromPaper(String[] all,int in) throws Exception{
         Queue<TupleNIV> queue=new LinkedList<>();
         TupleNIV start=new TupleNIV(null,0,0,in,all[in].length()-1);
         queue.add(start);
         while(!queue.isEmpty()){
             TupleNIV temp=queue.remove();
             int good=-1;
+            for(int i=temp.getTlx();i<=temp.getBrx();i++){
+                if( (all[i].charAt(temp.getTly())!='|') && (all[i].charAt(temp.getTly())!='-') )throw new Exception();
+                if( (all[i].charAt(temp.getBry())!='|') && (all[i].charAt(temp.getBry())!='-') )throw new Exception();
+            }
+            for(int i=temp.getTly();i<=temp.getBry();i++){
+                if( (all[temp.getBrx()].charAt(i)!='-') && (all[temp.getBrx()].charAt(i)!='|') )throw new Exception();
+                if( (all[temp.getTlx()].charAt(i)!='-') && (all[temp.getTlx()].charAt(i)!='|') )throw new Exception();
+            }
+            boolean inChars=false;
             for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
                 boolean flag=true;
                 for(int j=temp.getTly()+1;j<temp.getBry();j++){
@@ -123,6 +133,7 @@ public class Tree {
                         flag=false;
                         break;
                     }
+                    inChars=true;
                 }
                 if(!flag)continue;
                 good=i;
@@ -150,6 +161,7 @@ public class Tree {
                         flag=false;
                         break;
                     }
+                    inChars=true;
                 }
                 if(!flag)continue;
                 good=j;
@@ -170,6 +182,7 @@ public class Tree {
                 queue.add(rightChild);
                 continue;
             }
+            if(inChars)throw new Exception();
             String name="";
             for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
                 boolean done=false;
@@ -196,7 +209,7 @@ public class Tree {
         }
     }
 
-    public void importStringFile(File file) throws IOException {
+    public void importStringFile(File file) throws Exception {
         try{
             BufferedReader br=new BufferedReader(new FileReader(file));
             String line;
@@ -208,7 +221,6 @@ public class Tree {
             need=need.replace(" ","");
             this.root=this.buildFromString(need,this.getRoot());
         }catch (Exception e){
-            e.printStackTrace();
             throw e;
         }
     }
@@ -316,15 +328,18 @@ public class Tree {
         return ret;
     }
 
-    public void importPaper(File file) throws IOException {
+    public void importPaper(File file) throws Exception {
         try{
             BufferedReader br=new BufferedReader(new FileReader(file));
             int in=-1;
             String[] all=new String[1010];
             String line;
+            int lenAll=-1;
             while((line=br.readLine())!=null){
                 in++;
                 all[in]=line;
+                if(lenAll==-1)lenAll=line.length();
+                else if(line.length()!=lenAll)throw new Exception();
             }
             this.buildFromPaper(all,in);
             br.close();
