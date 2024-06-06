@@ -1,8 +1,6 @@
 package com.company;
 
 import javax.swing.*;
-import javax.swing.border.Border;
-import javax.swing.border.LineBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -26,8 +24,6 @@ public class InputPapersDialog extends JDialog implements ActionListener {
             this.setIconImage(new ImageIcon("icons\\papers_icon.png").getImage());
             this.setResizable(false);
             this.setLayout(null);
-            /*this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
-            this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);*/
             papers = "";
             mssgTextArea = new JTextArea("Enter Papers:");
             mssgTextArea.setFont(new Font("Ariel", Font.BOLD, 16));
@@ -36,7 +32,7 @@ public class InputPapersDialog extends JDialog implements ActionListener {
             mssgTextArea.setBackground(new Color(0x663399));
             mssgTextArea.setEditable(false);
 
-            noteMssgTestArea = new JTextArea("Note: Papers are separated by space, Make sure not to add any extra spaces.");
+            noteMssgTestArea = new JTextArea("Note: Papers are separated by space or ';' or ','.");
             noteMssgTestArea.setFont(new Font("Ariel", Font.BOLD, 10));
             noteMssgTestArea.setBounds(5, 30, 400, 25);
             noteMssgTestArea.setForeground(Color.white);
@@ -65,11 +61,6 @@ public class InputPapersDialog extends JDialog implements ActionListener {
             this.setModal(true);
             this.setVisible(true);
         }
-
-        public String getPapers() {
-            return papers;
-        }
-
         @Override
         public void actionPerformed(ActionEvent e) {
             if(e.getSource() == cancelButton)
@@ -99,8 +90,6 @@ public class InputPapersDialog extends JDialog implements ActionListener {
         this.setIconImage(new ImageIcon("icons\\papers_icon.png").getImage());
         this.setResizable(false);
         this.setLayout(null);
-        /*this.getRootPane().putClientProperty("JRootPane.titleBarBackground", new Color(0x663399));
-        this.getRootPane().putClientProperty("JRootPane.titleBarForeground", Color.white);*/
         dataFile= new File("data.txt");
 
 
@@ -149,10 +138,21 @@ public class InputPapersDialog extends JDialog implements ActionListener {
     public void stringToFile (String papers){
         try{
             FileWriter fw=new FileWriter(dataFile);
-            String[] papersArray=papers.split(" ");
-            for (int i = 0; i<papersArray.length; i++) {
-                fw.write(papersArray[i]);
-                if(i != papersArray.length - 1)
+            papers = papers.replace(" ", "");
+            ArrayList<String> papersArray = new ArrayList<String>();
+            for(int i = 0; i<papers.length(); i ++){
+                if(papers.charAt(i) == ';' || papers.charAt(i) == ',')
+                    continue;
+                String paper = "";
+                while (papers.charAt(i) != ']'){
+                    paper += papers.charAt(i);
+                    i++;
+                }
+                papersArray.add(paper);
+            }
+            for (int i = 0; i<papersArray.size(); i++) {
+                fw.write(papersArray.get(i));
+                if(i != papersArray.size() - 1)
                     fw.write("\n");
             }
             fw.flush();
@@ -177,7 +177,7 @@ public class InputPapersDialog extends JDialog implements ActionListener {
             this.dispose();
         }
         else if(e.getSource() == stringButton){
-            EnterString enterString = new EnterString();
+            new EnterString();
             this.dispose();
         }
     }

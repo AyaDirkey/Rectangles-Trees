@@ -48,6 +48,7 @@ public class Tree {
 
     public Node buildFromString(String need,Node current) throws Exception{
         if(need==null)return null;
+        //get the index at the end of the left child (a paper, doesn't start with '(')
         if(need.charAt(0)!='('){
             int x=0;
             for(int i=0;i<need.length();i++){
@@ -56,6 +57,7 @@ public class Tree {
                     break;
                 }
             }
+            //check if string need is a paper
             if(x+1==need.length()) {
                 String[] data = need.split("\\[|,|\\]");
                 String name;
@@ -67,6 +69,7 @@ public class Tree {
                 Node ret=new Node(name,height,width);
                 return ret;
             }
+            //create root
             if(need.charAt(x+1)=='|') current=new Node("|",0,0);
             else current=new Node("-",0,0);
             current.setLeftChild(buildFromString(need.substring(0,x+1),current.getLeftChild()));
@@ -84,8 +87,10 @@ public class Tree {
             }
             return current;
         }
+        //if left child starts with '(' (is a subtree)
         Stack<Character>st=new Stack<>();
         st.push(need.charAt(0));
+        //get the index at the end of the left child
         int x=0;
         for(int i=1;i<need.length();i++){
             if(st.empty())break;
@@ -93,6 +98,7 @@ public class Tree {
             else if(need.charAt(i)==')') st.pop();
             x=i;
         }
+        //create root
         if(need.charAt(x+1)=='|') current=new Node("|",0,0);
         else current=new Node("-",0,0);
         current.setLeftChild(buildFromString(need.substring(1,x),current.getLeftChild()));
@@ -117,6 +123,7 @@ public class Tree {
         while(!queue.isEmpty()){
             TupleNIV temp=queue.remove();
             int good=-1;
+            //Check if borders have invalid char
             for(int i=temp.getTlx();i<=temp.getBrx();i++){
                 if( (all[i].charAt(temp.getTly())!='|') && (all[i].charAt(temp.getTly())!='-') )throw new Exception();
                 if( (all[i].charAt(temp.getBry())!='|') && (all[i].charAt(temp.getBry())!='-') )throw new Exception();
@@ -125,6 +132,7 @@ public class Tree {
                 if( (all[temp.getBrx()].charAt(i)!='-') && (all[temp.getBrx()].charAt(i)!='|') )throw new Exception();
                 if( (all[temp.getTlx()].charAt(i)!='-') && (all[temp.getTlx()].charAt(i)!='|') )throw new Exception();
             }
+            //Looking for horizontal root
             boolean inChars=false;
             for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
                 boolean flag=true;
@@ -139,6 +147,7 @@ public class Tree {
                 good=i;
                 break;
             }
+            //if horizontal root was found
             if(good!=-1){
                 Node node=new Node("-",temp.getBrx()-temp.getTlx(),(temp.getBry()-temp.getTly())/2);
                 if(temp.getParent()==null){
@@ -154,6 +163,7 @@ public class Tree {
                 queue.add(rightChild);
                 continue;
             }
+            //Looking for vertical root
             for(int j=temp.getTly()+1;j<temp.getBry();j++){
                 boolean flag=true;
                 for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
@@ -167,6 +177,7 @@ public class Tree {
                 good=j;
                 break;
             }
+            //if vertical root was found
             if(good!=-1){
                 Node node=new Node("|",temp.getBrx()-temp.getTlx(),(temp.getBry()-temp.getTly())/2);
                 if(temp.getParent()==null){
@@ -182,12 +193,26 @@ public class Tree {
                 queue.add(rightChild);
                 continue;
             }
-            if(inChars)throw new Exception();
+            //if a root was found incomplete throw exception
+            if(inChars) throw new Exception();
+            //checking if '-' or '|' were found inside a paper
+            for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
+                for(int j=temp.getTly()+1;j<temp.getBry();j++){
+                    if(all[i].charAt(j) == '-' || all[i].charAt(j) == '|')
+                        throw new Exception();
+                }
+            }
+            //looking for paper's name
             String name="";
             for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
                 boolean done=false;
                 for(int j=temp.getTly()+1;j<temp.getBry();j++){
-                    if(all[i].charAt(j)==' ')continue;
+                    if(all[i].charAt(j)==' ') {
+                        if (i == temp.getBrx() - 1 && j == temp.getBry() - 1) {
+                            throw new Exception(); //if no name was found throw exception
+                        }
+                        continue;
+                    }
                     int k=j;
                     while(all[i].charAt(k)!=' ' && all[i].charAt(k)!='-' && all[i].charAt(k)!='|'){
                         name+=all[i].charAt(k);
@@ -198,6 +223,7 @@ public class Tree {
                 }
                 if(done)break;
             }
+            //create Paper
             Node node=new Node(name,temp.getBrx()-temp.getTlx(),(temp.getBry()-temp.getTly())/2);
             if(temp.getParent()==null){
                 this.root=node;
@@ -283,16 +309,20 @@ public class Tree {
         stack.push(tuple);
         while(!stack.empty()){
             TupleNIII temp=stack.pop();
+            //if node is a paper (not a root)
             if(!temp.getNode().getName().equals("|") && !temp.getNode().getName().equals("-")){
                 Node node=temp.getNode();
+                //add horizontal border lines
                 for(int i=0;i<=2*node.getWidth();i++){
                     ret[temp.getX()][temp.getY()+i]='-';
                     ret[temp.getX()+node.getHeight()][temp.getY()+i]='-';
                 }
+                //add vertical border lines
                 for(int i=1;i<=node.getHeight()-1;i++){
                     ret[temp.getX()+i][temp.getY()]='|';
                     ret[temp.getX()+i][temp.getY()+2*node.getWidth()]='|';
                 }
+                //add name
                 int midx,midy;
                 midx=temp.getX()+node.getHeight()/2;
                 midy=temp.getY()+node.getWidth();
@@ -303,6 +333,7 @@ public class Tree {
                 }
                 continue;
             }
+            //make edges of the root '-' to be '|' for the rectangle look
             if(temp.getCnt()==2){
                 if(temp.getNode().getName().equals("-")){
                     Node node=temp.getNode();
@@ -310,6 +341,7 @@ public class Tree {
                     ret[temp.getX()+node.getLeftChild().getHeight()][temp.getY()+2*node.getRightChild().getWidth()]='|';
                 }
             }
+            // deal with right child (if left was already made)
             else if(temp.getCnt()==1){
                 temp.setCnt(2);
                 stack.push(temp);
@@ -318,6 +350,7 @@ public class Tree {
                 else temp2.setX(temp.getX()+temp.getNode().getLeftChild().getHeight());
                 stack.push(temp2);
             }
+            // deal with left child
             else {
                 temp.setCnt(1);
                 stack.push(temp);
@@ -351,9 +384,11 @@ public class Tree {
     public void buildPossibilities(ArrayList<Node> nodes){
         int totalArea=0;
         this.possibleLengths.clear();
+        //calculate total area
         for(Node x:nodes){
             totalArea+=x.getHeight()*x.getWidth();
         }
+        //find all possible lengths and heights of the rectangle
         for(int i=1;i<=sqrt(totalArea);i++){
             if(totalArea%i==0){
                 this.possibleLengths.add(i);

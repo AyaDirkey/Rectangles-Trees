@@ -23,7 +23,6 @@ public class MainFrame extends JFrame implements ActionListener {
     int max_num, indexTree, rotated;
     String elapsedTimeString;
     MainFrame(){
-
         this.setTitle("Papers");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setSize(1080, 720);
@@ -287,7 +286,6 @@ public class MainFrame extends JFrame implements ActionListener {
         exportButton.setEnabled(true);
         printButton.setEnabled(true);
         rotateButton.setEnabled(true);
-        //countPapersButton.setEnabled(true);
         deleteButton.setEnabled(true);
 
     }
@@ -384,8 +382,6 @@ public class MainFrame extends JFrame implements ActionListener {
             else if(printButton.getText().equals("Print Tree"))
                 drawingPanel.paintPaper(tree.getRoot());
             afterPaintingProcedures(tree);
-            /*max_num = tree.checkerFromFile(dataFile, false);
-            maxNumPapersLabel.setText("Maximum Number of Papers Can be Formed Out of These Papers is: "  + max_num);*/
             currtree = tree;
 
         }
