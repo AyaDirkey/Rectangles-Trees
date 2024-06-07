@@ -24,3 +24,5 @@ One paper consists of small various papers combined, each has a name, width and 
 6-  Rotate will rotate the current paper (all papers forming it) 90 degrees.
 
 7-  Delete Paper will delete the current paper.
+
+To run the programe: Rectangles -> run.cmd
