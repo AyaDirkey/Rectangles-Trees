@@ -202,6 +202,7 @@ public class Tree {
             for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
                 boolean done=false;
                 for(int j=temp.getTly()+1;j<temp.getBry();j++){
+                    if(all[i].charAt(j)==' ') continue;
                     int k=j;
                     while(all[i].charAt(k)!=' ' && all[i].charAt(k)!='-' && all[i].charAt(k)!='|'){
                         name+=all[i].charAt(k);
