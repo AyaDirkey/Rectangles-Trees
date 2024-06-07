@@ -133,7 +133,6 @@ public class Tree {
                 if( (all[temp.getTlx()].charAt(i)!='-') && (all[temp.getTlx()].charAt(i)!='|') )throw new Exception();
             }
             //Looking for horizontal root
-            boolean inChars=false;
             for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
                 boolean flag=true;
                 for(int j=temp.getTly()+1;j<temp.getBry();j++){
@@ -141,7 +140,6 @@ public class Tree {
                         flag=false;
                         break;
                     }
-                    inChars=true;
                 }
                 if(!flag)continue;
                 good=i;
@@ -171,7 +169,6 @@ public class Tree {
                         flag=false;
                         break;
                     }
-                    inChars=true;
                 }
                 if(!flag)continue;
                 good=j;
@@ -193,8 +190,6 @@ public class Tree {
                 queue.add(rightChild);
                 continue;
             }
-            //if a root was found incomplete throw exception
-            if(inChars) throw new Exception();
             //checking if '-' or '|' were found inside a paper
             for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
                 for(int j=temp.getTly()+1;j<temp.getBry();j++){
@@ -207,12 +202,6 @@ public class Tree {
             for(int i=temp.getTlx()+1;i<temp.getBrx();i++){
                 boolean done=false;
                 for(int j=temp.getTly()+1;j<temp.getBry();j++){
-                    if(all[i].charAt(j)==' ') {
-                        if (i == temp.getBrx() - 1 && j == temp.getBry() - 1) {
-                            throw new Exception(); //if no name was found throw exception
-                        }
-                        continue;
-                    }
                     int k=j;
                     while(all[i].charAt(k)!=' ' && all[i].charAt(k)!='-' && all[i].charAt(k)!='|'){
                         name+=all[i].charAt(k);
@@ -222,6 +211,9 @@ public class Tree {
                     break;
                 }
                 if(done)break;
+            }
+            if(name.equals("")){
+                throw new Exception(); //if no name was found throw exception
             }
             //create Paper
             Node node=new Node(name,temp.getBrx()-temp.getTlx(),(temp.getBry()-temp.getTly())/2);
