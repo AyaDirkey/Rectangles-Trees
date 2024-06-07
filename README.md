@@ -17,10 +17,10 @@ One paper consists of small various papers combined, each has a name, width and 
 3-  Print Paper will print the Papers (rectangles) which are forming the one big paper.
     print Tree will print the binary tree which represents the papers.
 
-4-  Rotate will rotate the current paper (all papers forming it) 90 degrees.
+4-  Add Papers will check if various papers can form one paper (which can be represented as binary tree)or     not, and showing the final result if they do.
 
-5-  Add Papers will check if various papers can form one paper (which can be represented as binary tree)or     not, and showing the final result if they do.
+5-  Print Papers will calculate the max number of all possible papers which can be formed out of these papers and printing them.
 
-6-  Print Papers will calculate the max number of all possible papers which can be formed out of these papers and printing them.
+6-  Rotate will rotate the current paper (all papers forming it) 90 degrees.
 
 7-  Delete Paper will delete the current paper.
