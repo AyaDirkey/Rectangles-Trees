@@ -291,7 +291,7 @@ public class Tree {
 
     public char[][] exportPaperDFS(){
         if(this.root==null)return null;
-        char[][] ret=new char[this.root.getHeight()+1][2*this.root.getWidth()+1];
+        char[][] ret=new char[this.root.getHeight()+10][2*this.root.getWidth()+1];
         for(int i=0;i<this.root.getHeight();i++){
             for(int j=0;j<2*this.root.getWidth();j++){
                 ret[i][j]=' ';
